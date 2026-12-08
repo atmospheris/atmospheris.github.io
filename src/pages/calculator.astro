@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import CalculatorApp from '@/components/calculator/CalculatorApp.vue'
+---
+<BaseLayout
+  title="Atmospheric Calculator"
+  description="Interactive calculator for ISO 2533 Standard Atmosphere properties and ISO 5878 wind distributions. Calculate temperature, pressure, density, and more at any altitude with 3D visualization, tables, and charts."
+  canonicalPath="/calculator"
+  schemaType="WebApplication"
+>
+  <CalculatorApp client:visible initialTab="calculator" />
+</BaseLayout>

@@ -1,18 +1,19 @@
-<script setup>
-import { useSeo, buildSoftwareApplicationSchema } from '@/composables/useSeo'
+---
+import { getEntry } from 'astro:content'
+import BaseLayout from '@/layouts/BaseLayout.astro'
 
-useSeo({
-  title: 'TypeScript / JavaScript API',
-  description: 'Atmospheris TypeScript and JavaScript API reference — npm package for ISO 2533 Standard Atmosphere calculations and ISO 5878 wind distribution modeling.',
-  path: '/api/js',
-  schema: buildSoftwareApplicationSchema()
-})
-</script>
-
-<template>
+const entry = await getEntry('pages', 'api-js')
+if (!entry) throw new Error('Missing content entry: api-js')
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  canonicalPath={entry.data.canonicalPath}
+  schemaType={entry.data.schemaType}
+>
   <div class="content-page">
     <div class="api-page-header">
-      <router-link to="/api" class="api-back-link">&larr; API Documentation</router-link>
+      <a href="/api" class="api-back-link">&larr; API Documentation</a>
       <h1>TypeScript / JavaScript</h1>
       <p class="content-lead">
         Full TypeScript type definitions, tree-shakeable exports, and works with
@@ -20,7 +21,6 @@ useSeo({
       </p>
     </div>
 
-    <!-- Installation -->
     <section class="section">
       <h2 class="section-title">Installation</h2>
       <div class="code-block code-dark">
@@ -33,12 +33,11 @@ useSeo({
       </p>
     </section>
 
-    <!-- Quick Start -->
     <section class="section">
       <h2 class="section-title">Quick Start</h2>
       <div class="code-block code-dark">
         <div class="code-tab">index.ts</div>
-        <pre><code>import { getAllProperties, getAltitudeFromPressure, computeWindDerived } from "atmospheris"
+        <pre><code>{`import { getAllProperties, getAltitudeFromPressure, computeWindDerived } from "atmospheris"
 
 // Get all properties at 10,000 m geopotential altitude
 const result = getAllProperties({
@@ -62,11 +61,10 @@ console.log(alt.geopotentialAltitude.meters) // ~10000
 
 // Wind distribution (ISO 5878)
 const wind = computeWindDerived(-3.9, -1.2, 5.9)
-console.log(wind.Vsc)                     // 6.03 m/s</code></pre>
+console.log(wind.Vsc)                     // 6.03 m/s`}</code></pre>
       </div>
     </section>
 
-    <!-- API Reference -->
     <section class="section">
       <h2 class="section-title">API Reference</h2>
 
@@ -80,7 +78,7 @@ console.log(wind.Vsc)                     // 6.03 m/s</code></pre>
 
       <div class="code-block code-dark">
         <div class="code-tab">types.d.ts</div>
-        <pre><code>interface AltitudeInput {
+        <pre><code>{`interface AltitudeInput {
   value: number          // Altitude value
   unit: "meters" | "feet"
   type: "geopotential" | "geometric"
@@ -116,7 +114,7 @@ interface AltitudeResult {
   collisionFrequency: number
   meanFreePath: number
   moleVolume: number
-}</code></pre>
+}`}</code></pre>
       </div>
 
       <h3 class="api-subsection"><code>getAltitudeFromPressure(input)</code></h3>
@@ -127,7 +125,7 @@ interface AltitudeResult {
       </p>
 
       <div class="code-block code-dark">
-        <pre><code>interface PressureInput {
+        <pre><code>{`interface PressureInput {
   value: number
   unit: "mbar" | "mmHg"
   precision?: "normal" | "reduced"
@@ -137,7 +135,7 @@ interface PressureResult {
   geopotentialAltitude: { meters: number; feet: number }
   geometricAltitude: { meters: number; feet: number }
   pressure: { mbar: number; mmHg: number }
-}</code></pre>
+}`}</code></pre>
       </div>
 
       <h3 class="api-subsection"><code>getAltitudeFromProperty(input)</code></h3>
@@ -150,7 +148,7 @@ interface PressureResult {
       </p>
 
       <div class="code-block code-dark">
-        <pre><code>import { getAltitudeFromProperty } from "atmospheris"
+        <pre><code>{`import { getAltitudeFromProperty } from "atmospheris"
 
 // At what altitude is temperature -56.5 °C?
 const result = getAltitudeFromProperty({
@@ -166,7 +164,7 @@ const r2 = getAltitudeFromProperty({
   mode: "property",
   property: "density_kgm3",
   value: 0.1
-})</code></pre>
+})`}</code></pre>
       </div>
       <p>
         The <code>property</code> field accepts any of the 28 property identifiers
@@ -185,7 +183,7 @@ const r2 = getAltitudeFromProperty({
       </p>
 
       <div class="code-block code-dark">
-        <pre><code>import { computeWindDerived } from "atmospheris"
+        <pre><code>{`import { computeWindDerived } from "atmospheris"
 
 const wind = computeWindDerived(-3.9, -1.2, 5.9)
 // wind.Vr     => 4.08 — vector mean wind magnitude
@@ -193,11 +191,11 @@ const wind = computeWindDerived(-3.9, -1.2, 5.9)
 // wind.sigma  => 4.17 — per-component std deviation
 // wind.percentiles["1"]  => { low: ~0.1, high: ~14.7 }
 // wind.percentiles["10"] => { low: ~0.5, high: ~12.0 }
-// wind.percentiles["20"] => { low: ~1.2, high: ~10.5 }</code></pre>
+// wind.percentiles["20"] => { low: ~1.2, high: ~10.5 }`}</code></pre>
       </div>
       <p>
         For latitude zones above 20°N where the meridional component Vy is negligible,
-        pass <code>{ useAbsoluteVx: true }</code> to use |Vx| as Vr directly.
+        pass <code>{'{ useAbsoluteVx: true }'}</code> to use |Vx| as Vr directly.
       </p>
 
       <h3 class="api-subsection"><code>RiceDistribution</code></h3>
@@ -207,14 +205,14 @@ const wind = computeWindDerived(-3.9, -1.2, 5.9)
         computations:
       </p>
       <div class="code-block code-dark">
-        <pre><code>import { RiceDistribution } from "atmospheris"
+        <pre><code>{`import { RiceDistribution } from "atmospheris"
 
 const dist = new RiceDistribution(4.08, 5.9)
 dist.mean()              // Vsc ≈ 6.03 m/s
 dist.pdf(5.0)            // probability density at 5 m/s
 dist.cdf(10.0)           // P(wind ≤ 10 m/s)
 dist.quantile(0.99)      // wind speed exceeded on 1% of occasions
-dist.percentileBounds()  // { 1: {low,high}, 10: {low,high}, 20: {low,high} }</code></pre>
+dist.percentileBounds()  // { 1: {low,high}, 10: {low,high}, 20: {low,high} }`}</code></pre>
       </div>
 
       <h3 class="api-subsection"><code>WindObservation</code></h3>
@@ -223,7 +221,7 @@ dist.percentileBounds()  // { 1: {low,high}, 10: {low,high}, 20: {low,high} }</c
         parameters and lazily computed derived statistics:
       </p>
       <div class="code-block code-dark">
-        <pre><code>import { WindObservation } from "atmospheris"
+        <pre><code>{`import { WindObservation } from "atmospheris"
 
 const obs = new WindObservation({
   geopotentialAltitude: 1000,
@@ -231,7 +229,7 @@ const obs = new WindObservation({
 })
 obs.vr                        // 4.08 — vector mean wind magnitude
 obs.vsc                       // 6.03 — calculated scalar mean speed
-obs.percentileBounds[1].high  // ~14.7</code></pre>
+obs.percentileBounds[1].high  // ~14.7`}</code></pre>
       </div>
 
       <h3 class="api-subsection">Low-level wind functions</h3>
@@ -239,12 +237,12 @@ obs.percentileBounds[1].high  // ~14.7</code></pre>
         The underlying mathematical functions are also exported for advanced use:
       </p>
       <div class="code-block code-dark">
-        <pre><code>import {
+        <pre><code>{`import {
   besselI0, besselI1,     // Modified Bessel functions (Abramowitz & Stegun)
   ricePdf, riceCdf,       // Rice distribution PDF and CDF
   riceInvCdf,             // Rice inverse CDF (quantile)
   riceMean,               // Rice analytical mean (ISO 5878 Eq. 4)
-} from "atmospheris"</code></pre>
+} from "atmospheris"`}</code></pre>
       </div>
 
       <h3 class="api-subsection">Constants &amp; Layers</h3>
@@ -254,7 +252,7 @@ obs.percentileBounds[1].high  // ~14.7</code></pre>
       </p>
 
       <div class="code-block code-dark">
-        <pre><code>import { CONSTANTS, DERIVED_CONSTANTS, TEMPERATURE_LAYERS } from "atmospheris"
+        <pre><code>{`import { CONSTANTS, DERIVED_CONSTANTS, TEMPERATURE_LAYERS } from "atmospheris"
 
 CONSTANTS.g_n         // 9.80665 m/s² — standard gravitational acceleration
 CONSTANTS.T_n         // 288.15 K — standard temperature
@@ -269,25 +267,24 @@ DERIVED_CONSTANTS.M   // ~0.028964 kg/mol — molar mass of dry air
 DERIVED_CONSTANTS.R   // ~287.052 J/(kg·K) — specific gas constant
 
 // 9 temperature layers, each with { H, T, B } (base altitude, temperature, lapse rate)
-TEMPERATURE_LAYERS.forEach(l => console.log(l.H, l.T, l.B))</code></pre>
+TEMPERATURE_LAYERS.forEach(l => console.log(l.H, l.T, l.B))`}</code></pre>
       </div>
     </section>
 
-    <!-- Links -->
     <section class="section">
       <h2 class="section-title">Resources</h2>
       <ul class="content-list">
         <li><a href="https://www.npmjs.com/package/atmospheris" target="_blank" rel="noopener">atmospheris on npm</a></li>
-        <li><router-link to="/calculator">Interactive Calculator</router-link></li>
-        <li><router-link to="/iso-2533">ISO 2533 &mdash; Standard Atmosphere</router-link></li>
-        <li><router-link to="/iso-5878">ISO 5878 &mdash; Reference Atmospheres</router-link></li>
-        <li><router-link to="/symbols">Symbols &amp; Variables</router-link></li>
+        <li><a href="/calculator">Interactive Calculator</a></li>
+        <li><a href="/iso-2533">ISO 2533 &mdash; Standard Atmosphere</a></li>
+        <li><a href="/iso-5878">ISO 5878 &mdash; Reference Atmospheres</a></li>
+        <li><a href="/symbols">Symbols &amp; Variables</a></li>
       </ul>
     </section>
   </div>
-</template>
+</BaseLayout>
 
-<style scoped>
+<style>
 .api-page-header {
   margin-bottom: var(--spacing-xl);
 }

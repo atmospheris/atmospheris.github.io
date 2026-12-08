@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import CalculatorApp from '@/components/calculator/CalculatorApp.vue'
+---
+<BaseLayout
+  title="Atmospheric Profile Charts — ISO 2533"
+  description="Interactive charts of temperature, pressure, density, and speed of sound profiles across the ISO 2533 Standard Atmosphere."
+  canonicalPath="/calculator/charts"
+  schemaType="WebApplication"
+>
+  <CalculatorApp client:visible initialTab="charts" />
+</BaseLayout>

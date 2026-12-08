@@ -1,15 +1,16 @@
-<script setup>
-import { useSeo, buildSoftwareApplicationSchema } from '@/composables/useSeo'
+---
+import { getEntry } from 'astro:content'
+import BaseLayout from '@/layouts/BaseLayout.astro'
 
-useSeo({
-  title: 'API Documentation',
-  description: 'Atmospheris API documentation — Ruby gem and TypeScript/JavaScript library for ISO 2533 Standard Atmosphere and ISO 5878 wind distribution calculations.',
-  path: '/api',
-  schema: buildSoftwareApplicationSchema()
-})
-</script>
-
-<template>
+const entry = await getEntry('pages', 'api')
+if (!entry) throw new Error('Missing content entry: api')
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  canonicalPath={entry.data.canonicalPath}
+  schemaType={entry.data.schemaType}
+>
   <div class="content-page">
     <h1>API Documentation</h1>
     <p class="content-lead">
@@ -20,11 +21,10 @@ useSeo({
       &minus;2,000&thinsp;m to 80,000&thinsp;m, plus Rice distribution wind modeling per ISO 5878.
     </p>
 
-    <!-- Language selection -->
     <section class="section">
       <h2 class="section-title">Choose Your Language</h2>
       <div class="api-lang-grid">
-        <router-link to="/api/js" class="api-lang-card">
+        <a href="/api/js" class="api-lang-card">
           <div class="api-lang-icon">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
           </div>
@@ -37,8 +37,8 @@ useSeo({
             <pre><code>npm install atmospheris</code></pre>
           </div>
           <span class="api-lang-link">View TypeScript/JS docs &rarr;</span>
-        </router-link>
-        <router-link to="/api/ruby" class="api-lang-card">
+        </a>
+        <a href="/api/ruby" class="api-lang-card">
           <div class="api-lang-icon">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
           </div>
@@ -52,11 +52,10 @@ useSeo({
             <pre><code>gem install atmospheris</code></pre>
           </div>
           <span class="api-lang-link">View Ruby docs &rarr;</span>
-        </router-link>
+        </a>
       </div>
     </section>
 
-    <!-- Property Groups -->
     <section class="section">
       <h2 class="section-title">Property Groups</h2>
       <p>
@@ -98,7 +97,6 @@ useSeo({
       </div>
     </section>
 
-    <!-- Precision Modes -->
     <section class="section">
       <h2 class="section-title">Precision Modes</h2>
       <p>
@@ -116,23 +114,22 @@ useSeo({
       </p>
     </section>
 
-    <!-- Links -->
     <section class="section">
       <h2 class="section-title">Resources</h2>
       <ul class="content-list">
         <li><a href="https://github.com/atmospheris/" target="_blank" rel="noopener">Ruby gem on GitHub</a></li>
         <li><a href="https://rubygems.org/gems/atmospheris" target="_blank" rel="noopener">atmospheris on RubyGems</a></li>
         <li><a href="https://www.npmjs.com/package/atmospheris" target="_blank" rel="noopener">atmospheris on npm</a></li>
-        <li><router-link to="/calculator">Interactive Calculator</router-link></li>
-        <li><router-link to="/iso-2533">ISO 2533 &mdash; Standard Atmosphere</router-link></li>
-        <li><router-link to="/iso-5878">ISO 5878 &mdash; Reference Atmospheres</router-link></li>
-        <li><router-link to="/symbols">Symbols &amp; Variables</router-link></li>
+        <li><a href="/calculator">Interactive Calculator</a></li>
+        <li><a href="/iso-2533">ISO 2533 &mdash; Standard Atmosphere</a></li>
+        <li><a href="/iso-5878">ISO 5878 &mdash; Reference Atmospheres</a></li>
+        <li><a href="/symbols">Symbols &amp; Variables</a></li>
       </ul>
     </section>
   </div>
-</template>
+</BaseLayout>
 
-<style scoped>
+<style>
 .api-lang-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));

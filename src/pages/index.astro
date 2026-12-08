@@ -1,0 +1,296 @@
+---
+import { getEntry } from 'astro:content'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import QuickCalculator from '@/components/calculator/QuickCalculator.vue'
+
+const entry = await getEntry('pages', 'home')
+if (!entry) throw new Error('Missing content entry: home')
+
+const featureIcons = {
+  altitude: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  pressure: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>',
+  precision: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
+  wind: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1111 8H2M12.59 19.41A2 2 0 1014 16H2M17.73 7.73A2.5 2.5 0 1119.5 12H2"/></svg>',
+  export: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>',
+  tables: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+}
+
+const features = [
+  { icon: featureIcons.altitude, title: 'Altitude to Properties', description: 'Calculate all 19 atmospheric properties at any altitude from -2,000 m to 80,000 m geopotential.', linkText: 'Try it', linkTo: '/calculator' },
+  { icon: featureIcons.pressure, title: 'Pressure to Altitude', description: 'Reverse lookup: find the altitude corresponding to any atmospheric pressure value.', linkText: 'Try it', linkTo: '/calculator' },
+  { icon: featureIcons.wind, title: 'Wind Distributions', description: 'Compute scalar mean wind speed and percentile speeds from observed vector components using the Rice distribution (ISO 5878).', linkText: 'Calculator', linkTo: '/iso-5878' },
+  { icon: featureIcons.precision, title: 'Dual Precision', description: 'Normal precision for engineering or reduced precision for quick estimates, dynamically calculated per ISO 2533 formulas.', linkText: 'Learn more', linkTo: '/api' },
+  { icon: featureIcons.export, title: 'Data Export', description: 'Export calculated properties to YAML, XML, and other formats for integration with your tools.', linkText: 'View API', linkTo: '/api' },
+  { icon: featureIcons.tables, title: 'Dynamically Calculated Tables', description: 'Generate custom atmospheric property tables at any step size and altitude range, dynamically computed per the standard.', linkText: 'See constants', linkTo: '/iso-2533' },
+]
+
+const tsCode = `import { getAllProperties, computeWindDerived } from "atmospheris"
+
+// Get all properties at 10,000 m geopotential altitude
+const result = getAllProperties({
+  value: 10000,
+  unit: "meters",
+  type: "geopotential",
+  precision: "normal"
+})
+
+console.log(result.temperature.celsius)  // -49.898 °C
+console.log(result.pressure.mbar)        // 264.36 mbar
+
+// Wind distribution per ISO 5878
+const wind = computeWindDerived(-3.9, -1.2, 5.9)
+console.log(wind.Vsc)  // 6.03 m/s — scalar mean wind speed`
+
+const rubyCode = `require "atmospheris"
+
+# Calculate properties at 10,000 m geopotential altitude
+result = Atmospheris::Export::AltitudeAttrs.new
+result.set_geopotential_altitude(10_000, :meters)
+result.realize_values!
+
+puts result.temperature_celsius   #=> -50.0 °C
+puts result.pressure_mbar         #=> 264.36 mbar
+
+# Wind distribution per ISO 5878
+wind = Atmospheris::Iso5878.compute_wind_derived(-3.9, -1.2, 5.9)
+puts wind.vsc  #=> 6.03 m/s`
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  canonicalPath={entry.data.canonicalPath}
+  schemaType={entry.data.schemaType}
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-main">
+        <p class="hero-eyebrow">Open-source standard atmosphere models</p>
+        <h1 class="hero-title">
+          Calculate the <span class="gradient-text">Standard Atmosphere</span>
+        </h1>
+        <p class="hero-description">
+          Atmospheris provides open-source implementations of ISO atmospheric
+          reference standards &mdash; from the baseline ISA (ISO 2533) to observed
+          reference atmospheres, wind distributions, and humidity models
+          (ISO 5878) &mdash; with interactive calculators, a Ruby gem, and a
+          TypeScript library.
+        </p>
+        <div class="hero-actions">
+          <a href="/calculator" class="btn btn-primary">Open Calculator</a>
+          <a href="https://github.com/atmospheris/" target="_blank" rel="noopener" class="btn btn-outline">View on GitHub</a>
+        </div>
+      </div>
+      <div class="hero-decoration">
+        <svg viewBox="0 0 260 520" class="atmosphere-column" role="img" aria-label="Atmospheric layers from sea level to 80 km">
+          <defs>
+            <linearGradient id="atm-tropo" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.6"/>
+            </linearGradient>
+            <linearGradient id="atm-strato" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#818cf8" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#6366f1" stop-opacity="0.45"/>
+            </linearGradient>
+            <linearGradient id="atm-meso" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6366f1" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#4338ca" stop-opacity="0.7"/>
+            </linearGradient>
+            <filter id="atm-glow">
+              <feGaussianBlur stdDeviation="2" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <rect x="30" y="16" width="200" height="488" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)" stroke-width="0.5"/>
+          <rect x="32" y="422" width="196" height="80" rx="0" fill="url(#atm-tropo)"/>
+          <text x="130" y="466" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-family="var(--font-display)" font-weight="600">Troposphere</text>
+          <text x="130" y="480" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="8" font-family="var(--font-mono)">0 – 11 km</text>
+          <rect x="32" y="374" width="196" height="48" fill="rgba(56,189,248,0.15)"/>
+          <text x="130" y="400" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="8" font-family="var(--font-mono)">Tropopause · 11–20 km</text>
+          <rect x="32" y="220" width="196" height="154" fill="url(#atm-strato)"/>
+          <text x="130" y="290" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-family="var(--font-display)" font-weight="600">Stratosphere</text>
+          <text x="130" y="304" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="8" font-family="var(--font-mono)">20 – 47 km</text>
+          <rect x="32" y="194" width="196" height="26" fill="rgba(139,92,246,0.15)"/>
+          <text x="130" y="210" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="8" font-family="var(--font-mono)">Stratopause · 47–51 km</text>
+          <rect x="32" y="82" width="196" height="112" fill="url(#atm-meso)"/>
+          <text x="130" y="136" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-family="var(--font-display)" font-weight="600">Mesosphere</text>
+          <text x="130" y="150" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="8" font-family="var(--font-mono)">51 – 71 km</text>
+          <rect x="32" y="18" width="196" height="64" rx="6" fill="rgba(67,56,202,0.3)"/>
+          <text x="130" y="38" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-family="var(--font-display)" font-weight="600">Mesopause</text>
+          <text x="130" y="52" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="8" font-family="var(--font-mono)">71 – 80 km</text>
+          <line x1="20" y1="502" x2="30" y2="502" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
+          <text x="18" y="505" text-anchor="end" fill="rgba(255,255,255,0.35)" font-size="7" font-family="var(--font-mono)">0</text>
+          <line x1="20" y1="422" x2="30" y2="422" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+          <text x="18" y="425" text-anchor="end" fill="rgba(255,255,255,0.25)" font-size="7" font-family="var(--font-mono)">11</text>
+          <line x1="20" y1="374" x2="30" y2="374" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+          <text x="18" y="377" text-anchor="end" fill="rgba(255,255,255,0.25)" font-size="7" font-family="var(--font-mono)">20</text>
+          <line x1="20" y1="220" x2="30" y2="220" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+          <text x="18" y="223" text-anchor="end" fill="rgba(255,255,255,0.25)" font-size="7" font-family="var(--font-mono)">47</text>
+          <line x1="20" y1="82" x2="30" y2="82" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+          <text x="18" y="85" text-anchor="end" fill="rgba(255,255,255,0.25)" font-size="7" font-family="var(--font-mono)">71</text>
+          <text x="18" y="10" text-anchor="end" fill="rgba(255,255,255,0.25)" font-size="7" font-family="var(--font-mono)">km</text>
+          <rect x="230" y="422" width="3" height="80" fill="rgba(255,255,255,0.6)" rx="1" filter="url(#atm-glow)">
+            <animate attributeName="y" values="502;82;502" dur="8s" repeatCount="indefinite"/>
+            <animate attributeName="height" values="2;2;2" dur="8s" repeatCount="indefinite"/>
+          </rect>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Inline Calculator -->
+  <section class="section">
+    <div class="container">
+      <QuickCalculator client:visible />
+    </div>
+  </section>
+
+  <!-- Standards -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Standards</h2>
+      <div class="standards-grid">
+        <a href="/iso-2533" class="standard-card glass-card animate-on-scroll">
+          <div class="standard-card-badge">Foundation</div>
+          <h3>ISO 2533</h3>
+          <p class="standard-card-subtitle">Standard Atmosphere</p>
+          <p>
+            The International Standard Atmosphere &mdash; a reference model defining
+            temperature, pressure, density, and derived properties from
+            &minus;5 km to 80 km altitude.
+          </p>
+          <span class="card-link">Explore ISO 2533 <span>&rarr;</span></span>
+        </a>
+        <a href="/iso-5878" class="standard-card glass-card animate-on-scroll">
+          <div class="standard-card-badge standard-card-badge--alt">Aerospace</div>
+          <h3>ISO 5878</h3>
+          <p class="standard-card-subtitle">Reference Atmospheres for Aerospace Use</p>
+          <p>
+            Observed atmospheric conditions by latitude zone and season &mdash;
+            temperature profiles, wind distributions (Rice model), and humidity
+            data for real-world aerospace applications.
+          </p>
+          <span class="card-link">Explore ISO 5878 <span>&rarr;</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Features</h2>
+      <div class="features-grid">
+        {features.map((f) => (
+          <div class="glass-card feature-card animate-on-scroll">
+            <div class="icon-area" set:html={f.icon} />
+            <h3>{f.title}</h3>
+            <p>{f.description}</p>
+            <a href={f.linkTo} class="card-link">
+              {f.linkText} <span>&rarr;</span>
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">Get Started</h2>
+      <div class="quickstart-grid">
+        <div>
+          <h3>TypeScript / JavaScript</h3>
+          <p class="quickstart-desc">
+            Install via npm and calculate atmospheric properties and wind distributions in just a few lines.
+          </p>
+          <div class="code-block code-dark">
+            <div class="code-tab">npm install atmospheris</div>
+            <pre><code>{tsCode}</code></pre>
+          </div>
+        </div>
+        <div>
+          <h3>Ruby</h3>
+          <p class="quickstart-desc">
+            The reference implementation — a comprehensive Ruby gem for ISA calculations and wind modeling.
+          </p>
+          <div class="code-block code-dark">
+            <div class="code-tab">gem install atmospheris</div>
+            <pre><code>{rubyCode}</code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="quickstart-cta">
+        <a href="/api" class="btn btn-outline-dark">Full Documentation &rarr;</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+.atmosphere-column {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 20px rgba(44, 132, 191, 0.15));
+}
+
+.standards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.standard-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--color-text);
+  padding: var(--spacing-lg);
+  position: relative;
+}
+
+.standard-card h3 {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--spacing-xs);
+}
+
+.standard-card-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-light);
+  margin-bottom: var(--spacing-md);
+}
+
+.standard-card p:last-of-type {
+  flex: 1;
+  margin-bottom: var(--spacing-md);
+  line-height: var(--line-height-relaxed);
+  font-size: var(--font-size-sm);
+}
+
+.standard-card-badge {
+  display: inline-block;
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.2em 0.7em;
+  border-radius: var(--radius-full);
+  margin-bottom: var(--spacing-sm);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-dark);
+}
+
+.standard-card-badge--alt {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+}
+
+.standard-card .card-link {
+  margin-top: auto;
+}
+</style>

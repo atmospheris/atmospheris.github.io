@@ -1,13 +1,7 @@
-<script setup>
-import { useSeo } from '@/composables/useSeo'
-
-useSeo({
-  title: 'Page Not Found',
-  path: '/404'
-})
-</script>
-
-<template>
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+---
+<BaseLayout title="Page Not Found" canonicalPath="/404">
   <div class="content-page not-found-page">
     <div class="not-found-content">
       <div class="not-found-code">404</div>
@@ -15,7 +9,7 @@ useSeo({
       <p class="not-found-desc">
         The page you're looking for doesn't exist or has been moved.
       </p>
-      <router-link to="/" class="btn btn-primary">Back to Home</router-link>
+      <a href="/" class="btn btn-primary">Back to Home</a>
     </div>
   </div>
-</template>
+</BaseLayout>

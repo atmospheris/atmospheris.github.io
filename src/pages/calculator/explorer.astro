@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import CalculatorApp from '@/components/calculator/CalculatorApp.vue'
+---
+<BaseLayout
+  title="3D Atmosphere Explorer — Atmospheric Calculator"
+  description="Interactive 3D visualization of ISO 2533 Standard Atmosphere layers from sea level to 80 km."
+  canonicalPath="/calculator/explorer"
+  schemaType="WebApplication"
+>
+  <CalculatorApp client:visible initialTab="explorer" />
+</BaseLayout>

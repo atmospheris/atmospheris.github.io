@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import CalculatorApp from '@/components/calculator/CalculatorApp.vue'
+---
+<BaseLayout
+  title="Atmospheric Property Table — ISO 2533"
+  description="Generate custom ISO 2533 Standard Atmosphere property tables at any step size and altitude range."
+  canonicalPath="/calculator/table"
+  schemaType="WebApplication"
+>
+  <CalculatorApp client:visible initialTab="table" />
+</BaseLayout>
