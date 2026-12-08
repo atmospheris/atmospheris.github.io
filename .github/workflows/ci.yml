@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@v4
+
+      - name: Checkout atmospheris-js
+        uses: actions/checkout@v4
+        with:
+          repository: atmospheris/atmospheris-js
+          path: vendor/atmospheris-js
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build atmospheris-js
+        run: |
+          cd vendor/atmospheris-js
+          npm ci
+          npm run build
+
+      - name: Install website dependencies
+        run: |
+          mkdir -p ../atmospheris-js
+          cp -r vendor/atmospheris-js/dist ../atmospheris-js/dist
+          cp vendor/atmospheris-js/package.json ../atmospheris-js/package.json
+          npm ci
+
+      - name: Run acceptance tests
+        run: node tests/acceptance/run.mjs
+        env:
+          ATMOSPHERIS_PATH: ${{ github.workspace }}/vendor/atmospheris-js/dist/index.js
