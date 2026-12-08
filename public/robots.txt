@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.atmospheris.org/sitemap.xml
+Sitemap: https://www.atmospheris.org/sitemap-index.xml

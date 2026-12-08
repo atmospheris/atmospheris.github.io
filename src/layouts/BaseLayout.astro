@@ -1,0 +1,131 @@
+---
+import '@/styles/global.css'
+import '@/styles/calculator.css'
+import TheHeader from '@/components/layout/TheHeader.vue'
+import TheFooter from '@/components/layout/TheFooter.astro'
+import { buildWebSiteSchema, buildWebApplicationSchema, buildSoftwareApplicationSchema } from '@/utils/seoHelpers'
+
+interface Props {
+  title?: string | null
+  description?: string
+  canonicalPath?: string
+  schemaType?: 'WebSite' | 'WebApplication' | 'SoftwareApplication'
+}
+
+const SITE_NAME = 'Atmospheris'
+const SITE_URL = 'https://www.atmospheris.org'
+const DEFAULT_DESC = 'Open-source standard atmosphere models. Interactive calculators for ISO 2533 atmospheric properties and ISO 5878 wind distributions, with Ruby gem and TypeScript library.'
+
+const {
+  title = null,
+  description = DEFAULT_DESC,
+  canonicalPath = Astro.url.pathname,
+  schemaType,
+} = Astro.props
+
+const fullTitle = title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — Standard Atmosphere Models`
+const normalizedPath = canonicalPath === '/' ? '' : canonicalPath
+const canonicalUrl = `${SITE_URL}${normalizedPath}`
+
+const websiteSchema = buildWebSiteSchema()
+let pageSchema = null
+if (schemaType === 'WebApplication') {
+  pageSchema = buildWebApplicationSchema()
+} else if (schemaType === 'SoftwareApplication') {
+  pageSchema = buildSoftwareApplicationSchema()
+}
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalUrl} />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={`${SITE_URL}/og-image.svg`} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:type" content="website" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={`${SITE_URL}/og-image.svg`} />
+
+  <!-- Icons & Manifest -->
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+  {pageSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+  )}
+
+  <slot name="head" />
+  <!-- Theme initialization before first paint -->
+  <script is:inline>
+    (function () {
+      var stored = localStorage.getItem('atmospheris-theme');
+      var system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', stored || system);
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <div class="reading-progress" id="reading-progress" style="width: 0%"></div>
+  <TheHeader client:load currentPath={Astro.url.pathname} />
+  <main id="main-content">
+    <slot />
+  </main>
+  <TheFooter />
+
+  <script is:inline>
+    (function () {
+      var bar = document.getElementById('reading-progress');
+      if (bar) {
+        var updateProgress = function () {
+          var scrollTop = window.scrollY;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+          bar.style.width = pct + '%';
+        };
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        updateProgress();
+      }
+
+      var els = document.querySelectorAll('.animate-on-scroll');
+      if (els.length && 'IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        els.forEach(function (el) { obs.observe(el); });
+      } else {
+        els.forEach(function (el) { el.classList.add('visible'); });
+      }
+    })();
+  </script>
+</body>
+</html>
