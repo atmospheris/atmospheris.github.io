@@ -1,18 +1,19 @@
-<script setup>
-import { useSeo, buildSoftwareApplicationSchema } from '@/composables/useSeo'
+---
+import { getEntry } from 'astro:content'
+import BaseLayout from '@/layouts/BaseLayout.astro'
 
-useSeo({
-  title: 'Ruby API',
-  description: 'Atmospheris Ruby gem API reference — the reference implementation for ISO 2533 Standard Atmosphere calculations and ISO 5878 wind distribution modeling.',
-  path: '/api/ruby',
-  schema: buildSoftwareApplicationSchema()
-})
-</script>
-
-<template>
+const entry = await getEntry('pages', 'api-ruby')
+if (!entry) throw new Error('Missing content entry: api-ruby')
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  canonicalPath={entry.data.canonicalPath}
+  schemaType={entry.data.schemaType}
+>
   <div class="content-page">
     <div class="api-page-header">
-      <router-link to="/api" class="api-back-link">&larr; API Documentation</router-link>
+      <a href="/api" class="api-back-link">&larr; API Documentation</a>
       <h1>Ruby</h1>
       <p class="content-lead">
         The reference implementation &mdash; a comprehensive Ruby gem with object-oriented
@@ -20,7 +21,6 @@ useSeo({
       </p>
     </div>
 
-    <!-- Installation -->
     <section class="section">
       <h2 class="section-title">Installation</h2>
       <div class="code-block code-dark">
@@ -33,12 +33,11 @@ useSeo({
       </p>
     </section>
 
-    <!-- Quick Start -->
     <section class="section">
       <h2 class="section-title">Quick Start</h2>
       <div class="code-block code-dark">
         <div class="code-tab">example.rb</div>
-        <pre><code>require "atmospheris"
+        <pre><code>{`require "atmospheris"
 
 # Calculate all properties at a given altitude
 attrs = Atmospheris::Export::AltitudeAttrs.new
@@ -51,11 +50,10 @@ attrs.temperature_celsius      # => -49.898 °C
 attrs.pressure_pascal          # => 26436.0 Pa
 attrs.pressure_mbar            # => 264.36 mbar
 attrs.density                  # => 0.4135 kg/m³
-attrs.speed_of_sound           # => 299.46 m/s</code></pre>
+attrs.speed_of_sound           # => 299.46 m/s`}</code></pre>
       </div>
     </section>
 
-    <!-- API Reference -->
     <section class="section">
       <h2 class="section-title">API Reference</h2>
 
@@ -65,7 +63,7 @@ attrs.speed_of_sound           # => 299.46 m/s</code></pre>
         and direct altitude input in meters or feet.
       </p>
       <div class="code-block code-dark">
-        <pre><code>attrs = Atmospheris::Export::AltitudeAttrs.new
+        <pre><code>{`attrs = Atmospheris::Export::AltitudeAttrs.new
 attrs.set_geopotential_altitude(10_000, :meters)
 attrs.realize_values!
 
@@ -78,7 +76,7 @@ attrs.speed_of_sound           # => 299.46
 attrs.dynamic_viscosity        # => 1.458e-5
 attrs.kinematic_viscosity      # => 3.525e-5
 attrs.pressure_scale_height    # => 6581.2
-attrs.mean_free_path           # => 2.372e-7</code></pre>
+attrs.mean_free_path           # => 2.372e-7`}</code></pre>
       </div>
 
       <h3 class="api-subsection"><code>Atmospheris::Export::PressureAttrs</code></h3>
@@ -87,10 +85,10 @@ attrs.mean_free_path           # => 2.372e-7</code></pre>
         altitude via the hypsometrical equation.
       </p>
       <div class="code-block code-dark">
-        <pre><code>attrs = Atmospheris::Export::PressureAttrs.new
+        <pre><code>{`attrs = Atmospheris::Export::PressureAttrs.new
 attrs.set_pressure(264.36, :mbar)
 attrs.realize_values!
-attrs.geopotential_altitude_meters  # => ~10000</code></pre>
+attrs.geopotential_altitude_meters  # => ~10000`}</code></pre>
       </div>
 
       <h3 class="api-subsection"><code>Atmospheris::Isa::Algorithms</code></h3>
@@ -108,7 +106,7 @@ attrs.geopotential_altitude_meters  # => ~10000</code></pre>
         components using the Rice (circular normal) distribution per ISO 5878 Section 5.4.
       </p>
       <div class="code-block code-dark">
-        <pre><code># Quick function API
+        <pre><code>{`# Quick function API
 wind = Atmospheris::Iso5878.compute_wind_derived(-3.9, -1.2, 5.9)
 wind.vr     #=> 4.08 — vector mean wind magnitude
 wind.vsc    #=> 6.03 — scalar mean wind speed
@@ -119,7 +117,7 @@ wind.percentiles[10]       #=> PercentilePair(low, high)
 # For zones > 20°N where Vy ≈ 0
 wind = Atmospheris::Iso5878.compute_wind_derived(-3.9, 0, 5.9,
   use_absolute_vx: true
-)</code></pre>
+)`}</code></pre>
       </div>
 
       <h3 class="api-subsection"><code>WindObservation</code></h3>
@@ -128,14 +126,14 @@ wind = Atmospheris::Iso5878.compute_wind_derived(-3.9, 0, 5.9,
         and lazily computed derived statistics:
       </p>
       <div class="code-block code-dark">
-        <pre><code>obs = Atmospheris::Iso5878::WindObservation.new(
+        <pre><code>{`obs = Atmospheris::Iso5878::WindObservation.new(
   geopotential_altitude: 1000,
   vx: -3.9, vy: -1.2, sigma_r: 5.9
 )
 obs.vr                          #=> 4.08
 obs.vsc                         #=> 6.03 (calculated)
 obs.percentile_bounds[1].high   #=> ~14.7
-obs.derived_fields              #=> WindDerivedFields struct</code></pre>
+obs.derived_fields              #=> WindDerivedFields struct`}</code></pre>
       </div>
 
       <h3 class="api-subsection"><code>RiceDistribution</code></h3>
@@ -143,31 +141,30 @@ obs.derived_fields              #=> WindDerivedFields struct</code></pre>
         Object-oriented wrapper for the Rice distribution with lazy-cached computations:
       </p>
       <div class="code-block code-dark">
-        <pre><code>dist = Atmospheris::Iso5878::RiceDistribution.new(vr: 4.08, sigma_r: 5.9)
+        <pre><code>{`dist = Atmospheris::Iso5878::RiceDistribution.new(vr: 4.08, sigma_r: 5.9)
 dist.mean              #=> 6.03
 dist.pdf(5.0)          #=> probability density at 5 m/s
 dist.cdf(10.0)         #=> P(wind ≤ 10 m/s)
 dist.quantile(0.99)    #=> ~14.7
-dist.percentile_bounds #=> { 1 => Pair, 10 => Pair, 20 => Pair }</code></pre>
+dist.percentile_bounds #=> { 1 => Pair, 10 => Pair, 20 => Pair }`}</code></pre>
       </div>
     </section>
 
-    <!-- Links -->
     <section class="section">
       <h2 class="section-title">Resources</h2>
       <ul class="content-list">
         <li><a href="https://github.com/atmospheris/" target="_blank" rel="noopener">Ruby gem on GitHub</a></li>
         <li><a href="https://rubygems.org/gems/atmospheris" target="_blank" rel="noopener">atmospheris on RubyGems</a></li>
-        <li><router-link to="/calculator">Interactive Calculator</router-link></li>
-        <li><router-link to="/iso-2533">ISO 2533 &mdash; Standard Atmosphere</router-link></li>
-        <li><router-link to="/iso-5878">ISO 5878 &mdash; Reference Atmospheres</router-link></li>
-        <li><router-link to="/symbols">Symbols &amp; Variables</router-link></li>
+        <li><a href="/calculator">Interactive Calculator</a></li>
+        <li><a href="/iso-2533">ISO 2533 &mdash; Standard Atmosphere</a></li>
+        <li><a href="/iso-5878">ISO 5878 &mdash; Reference Atmospheres</a></li>
+        <li><a href="/symbols">Symbols &amp; Variables</a></li>
       </ul>
     </section>
   </div>
-</template>
+</BaseLayout>
 
-<style scoped>
+<style>
 .api-page-header {
   margin-bottom: var(--spacing-xl);
 }

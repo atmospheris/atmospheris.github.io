@@ -1,13 +1,7 @@
-<script setup>
-import { computed } from 'vue'
+---
+import { getEntry } from "astro:content"
+import BaseLayout from "@/layouts/BaseLayout.astro"
 import { CONSTANTS, DERIVED_CONSTANTS, TEMPERATURE_LAYERS } from 'atmospheris'
-import { useSeo } from '@/composables/useSeo'
-
-useSeo({
-  title: 'Symbols & Variables',
-  description: 'Complete reference of symbols, constants, variables, and equations used in ISO 2533 (Standard Atmosphere) and ISO 5878 (Reference Atmospheres for Aerospace Use).',
-  path: '/symbols'
-})
 
 // ── Standard Jump Nav ──
 const standardsNav = [
@@ -30,45 +24,41 @@ const T_MIN = 190, T_MAX = 310, T_R = T_MAX - T_MIN
 const aY = h => M.t + PH * (1 - (h - A_MIN) / A_R)
 const tX = t => M.l + PW * (t - T_MIN) / T_R
 
-const profilePts = computed(() =>
-  TEMPERATURE_LAYERS.map(l => ({ x: tX(l.T), y: aY(l.H), H: l.H, T: l.T, B: l.B }))
-)
+const profilePts = TEMPERATURE_LAYERS.map(l => ({ x: tX(l.T), y: aY(l.H), H: l.H, T: l.T, B: l.B }))
 
 const layerColors = ['#d97706', '#f59e0b', '#eab308', '#3b82f6', '#f97316', '#ef4444', '#dc2626', '#8b5cf6']
 const layerNames = ['Below Sea Level', 'Lower Troposphere', 'Troposphere', 'Tropopause', 'Lower Stratosphere', 'Upper Stratosphere', 'Stratopause', 'Mesosphere']
 
-const segments = computed(() => {
-  const p = profilePts.value
+const segments = (() => {
+  const p = profilePts
   return p.slice(0, -1).map((a, i) => ({
     x1: a.x, y1: a.y, x2: p[i + 1].x, y2: p[i + 1].y,
     mx: (a.x + p[i + 1].x) / 2, my: (a.y + p[i + 1].y) / 2,
     name: layerNames[i], color: layerColors[i],
   }))
-})
+})()
 
-const fillPath = computed(() => {
-  const p = profilePts.value
+const fillPath = (() => {
+  const p = profilePts
   const lx = tX(T_MIN)
   const points = p.map(pt => `L${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ')
   return `M${lx},${aY(A_MIN)} ${points} L${lx},${aY(A_MAX)} Z`
-})
+})()
 
 const altGrid = [-2, 0, 10, 20, 30, 40, 50, 60, 70, 80].map(km => ({ y: aY(km * 1000), label: km }))
 const tempGrid = [200, 220, 240, 260, 280, 300].map(k => ({ x: tX(k), label: k }))
 
 // ── Layer Table ──
-const layerTableData = computed(() =>
-  TEMPERATURE_LAYERS.slice(0, -1).map((l, i) => ({
-    num: i + 1,
-    name: layerNames[i],
-    color: layerColors[i],
-    from: l.H,
-    to: TEMPERATURE_LAYERS[i + 1].H,
-    baseT: l.T,
-    beta: l.B,
-    iso: l.B === 0,
-  }))
-)
+const layerTableData = TEMPERATURE_LAYERS.slice(0, -1).map((l, i) => ({
+  num: i + 1,
+  name: layerNames[i],
+  color: layerColors[i],
+  from: l.H,
+  to: TEMPERATURE_LAYERS[i + 1].H,
+  baseT: l.T,
+  beta: l.B,
+  iso: l.B === 0,
+}))
 
 function fmtAlt(m) {
   if (m === 0) return '0'
@@ -76,7 +66,7 @@ function fmtAlt(m) {
 }
 
 // ── Constants Cards ──
-const constantsCards = computed(() => [
+const constantsCards = [
   { m: '<math><msub><mi>g</mi><mi>n</mi></msub></math>', name: 'Standard Gravity', val: CONSTANTS.g_n, unit: 'm/s\u00B2', desc: 'Standard gravitational acceleration at mean sea level' },
   { m: '<math><msub><mi>N</mi><mi>A</mi></msub></math>', name: 'Avogadro Constant', val: CONSTANTS.N_A.toExponential(4), unit: 'kmol\u207B\u00B9', desc: 'Number of particles per kilomole of substance' },
   { m: '<math><msub><mi>p</mi><mi>n</mi></msub></math>', name: 'Standard Pressure', val: CONSTANTS.p_n.toLocaleString(), unit: 'Pa', desc: 'Atmospheric pressure at mean sea level (1 atm)' },
@@ -85,12 +75,12 @@ const constantsCards = computed(() => [
   { m: '<math><msup><mi>R</mi><mo>*</mo></msup></math>', name: 'Universal Gas Constant', val: CONSTANTS.R_star, unit: 'J/(kmol\u00B7K)', desc: 'Universal molar gas constant' },
   { m: '<math><msub><mi>r</mi><mn>0</mn></msub></math>', name: 'Effective Earth Radius', val: CONSTANTS.radius.toLocaleString(), unit: 'm', desc: 'Nominal Earth radius for altitude conversion' },
   { m: '<math><mi>\u03BA</mi></math>', name: 'Heat Capacity Ratio', val: CONSTANTS.kappa, unit: '\u2014', desc: 'Ratio of specific heats c\u209A/c\u1D65 for dry air' },
-])
+]
 
-const derivedCards = computed(() => [
+const derivedCards = [
   { m: '<math><mi>M</mi></math>', name: 'Molar Mass of Air', val: DERIVED_CONSTANTS.M.toFixed(3), unit: 'kg/kmol', desc: 'Derived: M = \u03C1\u2099R*T\u2099/p\u2099' },
   { m: '<math><mi>R</mi></math>', name: 'Specific Gas Constant', val: DERIVED_CONSTANTS.R.toFixed(2), unit: 'J/(kg\u00B7K)', desc: 'Derived: R = R*/M' },
-])
+]
 
 // ── ISO 2533 Property Reference ──
 const iso2533PropGroups = [
@@ -251,10 +241,16 @@ const windBands = [
   { band: '40\u00B0\u201360\u00B0N', name: 'Temperate', lat: 'Higher mid latitudes' },
   { band: '60\u00B0\u201380\u00B0N', name: 'Subarctic/Arctic', lat: 'High latitudes' },
 ]
-</script>
 
-<template>
-  <div class="symbols-page">
+const entry = await getEntry("pages", "symbols")
+if (!entry) throw new Error("Missing content entry: symbols")
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  canonicalPath={entry.data.canonicalPath}
+>
+<div class="symbols-page">
     <!-- Page Header -->
     <header class="container symbols-header">
       <h1>Symbols &amp; Variables</h1>
@@ -265,10 +261,12 @@ const windBands = [
 
       <!-- Standard Jump Nav -->
       <nav class="standards-jump" aria-label="Jump to standard">
-        <a v-for="s in standardsNav" :key="s.key" :href="'#' + s.key" class="standard-jump-link">
-          <span class="standard-jump-label">{{ s.label }}</span>
-          <span class="standard-jump-sub">{{ s.subtitle }}</span>
+        {standardsNav.map((s) => (
+<a href={'#' + s.key} class="standard-jump-link">
+          <span class="standard-jump-label">{s.label}</span>
+          <span class="standard-jump-sub">{s.subtitle}</span>
         </a>
+))}
       </nav>
     </header>
 
@@ -297,7 +295,7 @@ const windBands = [
             <!-- SVG Diagram -->
             <div class="profile-chart">
               <svg
-                :viewBox="`0 0 ${SVG_W} ${SVG_H}`"
+                viewBox={`0 0 ${SVG_W} ${SVG_H}`}
                 class="profile-svg"
                 role="img"
                 aria-label="Standard Atmosphere temperature profile: temperature versus altitude from -2 to 80 km"
@@ -318,54 +316,61 @@ const windBands = [
                 </defs>
 
                 <!-- Filled area -->
-                <path :d="fillPath" fill="url(#profile-fill-grad)" />
+                <path d={fillPath} fill="url(#profile-fill-grad)" />
 
                 <!-- Grid: altitude (horizontal) -->
-                <line v-for="g in altGrid" :key="'a' + g.label"
-                  :x1="M.l" :y1="g.y" :x2="SVG_W - M.r" :y2="g.y"
-                  class="svg-grid" />
+                {altGrid.map((g) => (
+<line x1={M.l} y1={g.y} x2={SVG_W - M.r} y2={g.y}
+                  class="svg-grid"  />
+))}
                 <!-- Grid: temperature (vertical) -->
-                <line v-for="g in tempGrid" :key="'t' + g.label"
-                  :x1="g.x" :y1="M.t" :x2="g.x" :y2="SVG_H - M.b"
-                  class="svg-grid" />
+                {tempGrid.map((g) => (
+<line x1={g.x} y1={M.t} x2={g.x} y2={SVG_H - M.b}
+                  class="svg-grid"  />
+))}
 
                 <!-- Profile line (glow + colored segments) -->
                 <g filter="url(#profile-glow)">
-                  <line v-for="(s, i) in segments" :key="'s' + i"
-                    :x1="s.x1" :y1="s.y1" :x2="s.x2" :y2="s.y2"
-                    :stroke="s.color" class="svg-segment" />
+                  {segments.map((s, i) => (
+<line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2}
+                    stroke={s.color} class="svg-segment"  />
+))}
                 </g>
                 <!-- Crisp overlay without glow -->
-                <line v-for="(s, i) in segments" :key="'sc' + i"
-                  :x1="s.x1" :y1="s.y1" :x2="s.x2" :y2="s.y2"
-                  :stroke="s.color" class="svg-segment svg-segment-crisp" />
+                {segments.map((s, i) => (
+<line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2}
+                  stroke={s.color} class="svg-segment svg-segment-crisp"  />
+))}
 
                 <!-- Data points -->
-                <circle v-for="(p, i) in profilePts" :key="'p' + i"
-                  :cx="p.x" :cy="p.y" r="3.5" class="svg-point">
-                  <title>{{ (p.H / 1000).toFixed(1) }} km &mdash; {{ p.T.toFixed(2) }} K</title>
+                {profilePts.map((p, i) => (
+<circle cx={p.x} cy={p.y} r="3.5" class="svg-point">
+                  <title>{(p.H / 1000).toFixed(1)} km &mdash; {p.T.toFixed(2)} K</title>
                 </circle>
 
                 <!-- Axes -->
-                <line :x1="M.l" :y1="M.t" :x2="M.l" :y2="SVG_H - M.b" class="svg-axis" />
-                <line :x1="M.l" :y1="SVG_H - M.b" :x2="SVG_W - M.r" :y2="SVG_H - M.b" class="svg-axis" />
+                <line x1={M.l} y1={M.t} x2={M.l} y2={SVG_H - M.b} class="svg-axis"  />
+))}
+                <line x1={M.l} y1={SVG_H - M.b} x2={SVG_W - M.r} y2={SVG_H - M.b} class="svg-axis" />
 
                 <!-- Altitude labels (Y-axis) -->
-                <text v-for="g in altGrid" :key="'al' + g.label"
-                  :x="M.l - 6" :y="g.y + 3.5"
-                  class="svg-label svg-label-y">{{ g.label }}</text>
+                {altGrid.map((g) => (
+<text x={M.l - 6} y={g.y + 3.5}
+                  class="svg-label svg-label-y">{g.label}</text>
+))}
 
                 <!-- Temperature labels (X-axis) -->
-                <text v-for="g in tempGrid" :key="'tl' + g.label"
-                  :x="g.x" :y="SVG_H - M.b + 16"
-                  class="svg-label svg-label-x">{{ g.label }}</text>
+                {tempGrid.map((g) => (
+<text x={g.x} y={SVG_H - M.b + 16}
+                  class="svg-label svg-label-x">{g.label}</text>
+))}
 
                 <!-- Axis titles -->
-                <text :x="(M.l + SVG_W - M.r) / 2" :y="SVG_H - 3" class="svg-axis-title">Temperature (K)</text>
+                <text x={(M.l + SVG_W - M.r) / 2} y={SVG_H - 3} class="svg-axis-title">Temperature (K)</text>
                 <text
-                  :x="10" :y="SVG_H / 2"
+                  x={10} y={SVG_H / 2}
                   class="svg-axis-title svg-axis-title-y"
-                  :transform="`rotate(-90, 10, ${SVG_H / 2})`"
+                  transform={`rotate(-90, 10, ${SVG_H / 2})`}
                 >Altitude (km)</text>
               </svg>
             </div>
@@ -384,16 +389,18 @@ const windBands = [
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="l in layerTableData" :key="l.num">
-                      <td><span class="layer-dot" :style="{ background: l.color }"></span></td>
-                      <td class="layer-name">{{ l.name }}</td>
-                      <td class="layer-alt">{{ fmtAlt(l.from) }} &ndash; {{ fmtAlt(l.to) }}</td>
-                      <td class="layer-temp">{{ l.baseT }}</td>
+                    {layerTableData.map((l) => (
+<tr>
+                      <td><span class="layer-dot" style={{ background: l.color }}></span></td>
+                      <td class="layer-name">{l.name}</td>
+                      <td class="layer-alt">{fmtAlt(l.from)} &ndash; {fmtAlt(l.to)}</td>
+                      <td class="layer-temp">{l.baseT}</td>
                       <td class="layer-beta">
-                        <span v-if="l.iso" class="iso-badge">Isothermal</span>
-                        <code v-else>{{ l.beta > 0 ? '+' : '' }}{{ (l.beta * 1000).toFixed(1) }} &times; 10&minus;3</code>
+                        {l.iso && <span class="iso-badge">Isothermal</span>}
+                        <code v-else>{l.beta > 0 ? '+' : ''}{(l.beta * 1000).toFixed(1)} &times; 10&minus;3</code>
                       </td>
                     </tr>
+))}
                   </tbody>
                 </table>
               </div>
@@ -413,28 +420,32 @@ const windBands = [
             </p>
           </div>
           <div class="constants-grid">
-            <div v-for="c in constantsCards" :key="c.name" class="const-card">
-              <div class="const-symbol" v-html="c.m"></div>
+            {constantsCards.map((c) => (
+<div class="const-card">
+              <div class="const-symbol" set:html={c.m} />
               <div class="const-body">
-                <span class="const-name">{{ c.name }}</span>
-                <span class="const-value">{{ c.val }} <span class="const-unit">{{ c.unit }}</span></span>
-                <span class="const-desc">{{ c.desc }}</span>
+                <span class="const-name">{c.name}</span>
+                <span class="const-value">{c.val} <span class="const-unit">{c.unit}</span></span>
+                <span class="const-desc">{c.desc}</span>
               </div>
             </div>
+))}
           </div>
 
           <div class="section-narrow">
             <h4 class="subsection-title">Derived Constants</h4>
           </div>
           <div class="constants-grid constants-grid--derived">
-            <div v-for="c in derivedCards" :key="c.name" class="const-card const-card--derived">
-              <div class="const-symbol" v-html="c.m"></div>
+            {derivedCards.map((c) => (
+<div class="const-card const-card--derived">
+              <div class="const-symbol" set:html={c.m} />
               <div class="const-body">
-                <span class="const-name">{{ c.name }}</span>
-                <span class="const-value">{{ c.val }} <span class="const-unit">{{ c.unit }}</span></span>
-                <span class="const-desc">{{ c.desc }}</span>
+                <span class="const-name">{c.name}</span>
+                <span class="const-value">{c.val} <span class="const-unit">{c.unit}</span></span>
+                <span class="const-desc">{c.desc}</span>
               </div>
             </div>
+))}
           </div>
         </div>
       </section>
@@ -450,21 +461,24 @@ const windBands = [
             </p>
           </div>
           <div class="prop-groups">
-            <div v-for="g in iso2533PropGroups" :key="g.name" class="prop-group">
-              <div class="prop-group-header" :style="{ '--group-color': g.color }">
+            {iso2533PropGroups.map((g) => (
+<div class="prop-group">
+              <div class="prop-group-header" style={{ '--group-color': g.color }}>
                 <span class="prop-group-dot"></span>
-                <h4>{{ g.name }}</h4>
-                <span class="prop-group-count">{{ g.props.length }}</span>
+                <h4>{g.name}</h4>
+                <span class="prop-group-count">{g.props.length}</span>
               </div>
               <div class="prop-group-list">
-                <div v-for="p in g.props" :key="p.label" class="prop-item">
-                  <span class="prop-sym" v-html="p.sym"></span>
-                  <span class="prop-label">{{ p.label }}</span>
-                  <span class="prop-units">{{ p.units }}</span>
-                  <span v-if="p.note" class="prop-note">{{ p.note }}</span>
+                {g.props.map((p) => (
+<div class="prop-item">
+                  <span class="prop-sym" set:html={p.sym} />
+                  <span class="prop-label">{p.label}</span>
+                  <span class="prop-units">{p.units}</span>
+                  {p.note && <span class="prop-note">{p.note}</span>}
                 </div>
-              </div>
-            </div>
+))}</div>
+</div>
+))}
           </div>
         </div>
       </section>
@@ -477,7 +491,7 @@ const windBands = [
             <p>
               The fundamental relationships used in the Standard Atmosphere.
               For complete derivation details, see the
-              <router-link to="/iso-2533">ISO 2533</router-link> page.
+              <a href="/iso-2533">ISO 2533</a> page.
             </p>
 
             <h4>Geopotential &harr; Geometric Altitude</h4>
@@ -590,23 +604,26 @@ const windBands = [
             </p>
           </div>
           <div class="prop-groups">
-            <div v-for="g in iso5878WindGroups" :key="g.name" class="prop-group">
-              <div class="prop-group-header" :style="{ '--group-color': g.color }">
+            {iso5878WindGroups.map((g) => (
+<div class="prop-group">
+              <div class="prop-group-header" style={{ '--group-color': g.color }}>
                 <span class="prop-group-dot"></span>
-                <h4>{{ g.name }}</h4>
-                <span class="prop-group-count">{{ g.props.length }}</span>
-                <span v-if="g.provenance === 'observed'" class="provenance-badge provenance-observed prop-group-provenance">Observed</span>
+                <h4>{g.name}</h4>
+                <span class="prop-group-count">{g.props.length}</span>
+                {g.provenance === 'observed' && <span class="provenance-badge provenance-observed prop-group-provenance">Observed</span>}
                 <span v-else-if="g.provenance === 'calculated'" class="provenance-badge provenance-calculated prop-group-provenance">Calculated</span>
               </div>
               <div class="prop-group-list">
-                <div v-for="p in g.props" :key="p.label" class="prop-item">
-                  <span class="prop-sym" v-html="p.sym"></span>
-                  <span class="prop-label">{{ p.label }}</span>
-                  <span class="prop-units">{{ p.units }}</span>
-                  <span v-if="p.note" class="prop-note">{{ p.note }}</span>
+                {g.props.map((p) => (
+<div class="prop-item">
+                  <span class="prop-sym" set:html={p.sym} />
+                  <span class="prop-label">{p.label}</span>
+                  <span class="prop-units">{p.units}</span>
+                  {p.note && <span class="prop-note">{p.note}</span>}
                 </div>
-              </div>
-            </div>
+))}</div>
+</div>
+))}
           </div>
 
           <!-- Wind Key Equations -->
@@ -685,22 +702,25 @@ const windBands = [
             </p>
           </div>
           <div class="prop-groups">
-            <div v-for="g in iso5878HumidityGroups" :key="g.name" class="prop-group">
-              <div class="prop-group-header" :style="{ '--group-color': g.color }">
+            {iso5878HumidityGroups.map((g) => (
+<div class="prop-group">
+              <div class="prop-group-header" style={{ '--group-color': g.color }}>
                 <span class="prop-group-dot"></span>
-                <h4>{{ g.name }}</h4>
-                <span class="prop-group-count">{{ g.props.length }}</span>
-                <span v-if="g.provenance === 'mixed'" class="provenance-badge provenance-observed prop-group-provenance">Observed + Calculated</span>
+                <h4>{g.name}</h4>
+                <span class="prop-group-count">{g.props.length}</span>
+                {g.provenance === 'mixed' && <span class="provenance-badge provenance-observed prop-group-provenance">Observed + Calculated</span>}
               </div>
               <div class="prop-group-list">
-                <div v-for="p in g.props" :key="p.label" class="prop-item">
-                  <span class="prop-sym" v-html="p.sym"></span>
-                  <span class="prop-label">{{ p.label }}</span>
-                  <span class="prop-units">{{ p.units }}</span>
-                  <span v-if="p.note" class="prop-note">{{ p.note }}</span>
+                {g.props.map((p) => (
+<div class="prop-item">
+                  <span class="prop-sym" set:html={p.sym} />
+                  <span class="prop-label">{p.label}</span>
+                  <span class="prop-units">{p.units}</span>
+                  {p.note && <span class="prop-note">{p.note}</span>}
                 </div>
-              </div>
-            </div>
+))}</div>
+</div>
+))}
           </div>
 
           <!-- Humidity Key Equations -->
@@ -773,23 +793,26 @@ const windBands = [
           </div>
 
           <div class="prop-groups">
-            <div v-for="g in iso5878RefAtmGroups" :key="g.name" class="prop-group">
-              <div class="prop-group-header" :style="{ '--group-color': g.color }">
+            {iso5878RefAtmGroups.map((g) => (
+<div class="prop-group">
+              <div class="prop-group-header" style={{ '--group-color': g.color }}>
                 <span class="prop-group-dot"></span>
-                <h4>{{ g.name }}</h4>
-                <span class="prop-group-count">{{ g.props.length }}</span>
-                <span v-if="g.provenance === 'mixed'" class="provenance-badge provenance-calculated prop-group-provenance">Calculated + Observed</span>
+                <h4>{g.name}</h4>
+                <span class="prop-group-count">{g.props.length}</span>
+                {g.provenance === 'mixed' && <span class="provenance-badge provenance-calculated prop-group-provenance">Calculated + Observed</span>}
                 <span v-else-if="g.provenance === 'observed'" class="provenance-badge provenance-observed prop-group-provenance">Observed</span>
               </div>
               <div class="prop-group-list">
-                <div v-for="p in g.props" :key="p.label" class="prop-item">
-                  <span class="prop-sym" v-html="p.sym"></span>
-                  <span class="prop-label">{{ p.label }}</span>
-                  <span class="prop-units">{{ p.units }}</span>
-                  <span v-if="p.note" class="prop-note">{{ p.note }}</span>
+                {g.props.map((p) => (
+<div class="prop-item">
+                  <span class="prop-sym" set:html={p.sym} />
+                  <span class="prop-label">{p.label}</span>
+                  <span class="prop-units">{p.units}</span>
+                  {p.note && <span class="prop-note">{p.note}</span>}
                 </div>
-              </div>
-            </div>
+))}</div>
+</div>
+))}
           </div>
 
           <!-- Surface Conditions Reference Table -->
@@ -817,14 +840,16 @@ const windBands = [
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="row in refAtmConditions" :key="row.zone">
-                  <td class="layer-name">{{ row.zone }}</td>
-                  <td>{{ row.name }}</td>
-                  <td class="text-right">{{ row.g0 }}</td>
-                  <td class="text-right">{{ row.radius }}</td>
-                  <td class="text-right">{{ row.tDec }}</td>
-                  <td class="text-right">{{ row.tJun }}</td>
+                {refAtmConditions.map((row) => (
+<tr>
+                  <td class="layer-name">{row.zone}</td>
+                  <td>{row.name}</td>
+                  <td class="text-right">{row.g0}</td>
+                  <td class="text-right">{row.radius}</td>
+                  <td class="text-right">{row.tDec}</td>
+                  <td class="text-right">{row.tJun}</td>
                 </tr>
+))}
               </tbody>
             </table>
           </div>
@@ -847,11 +872,13 @@ const windBands = [
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="b in windBands" :key="b.band">
-                  <td class="layer-name">{{ b.band }}</td>
-                  <td>{{ b.name }}</td>
-                  <td>{{ b.lat }}</td>
+                {windBands.map((b) => (
+<tr>
+                  <td class="layer-name">{b.band}</td>
+                  <td>{b.name}</td>
+                  <td>{b.lat}</td>
                 </tr>
+))}
               </tbody>
             </table>
           </div>
@@ -870,19 +897,19 @@ const windBands = [
               standard documentation, or integrate the library into your project.
             </p>
             <div class="cta-links">
-              <router-link to="/calculator" class="btn btn-primary">Open Calculator</router-link>
-              <router-link to="/iso-2533" class="btn btn-outline">ISO 2533</router-link>
-              <router-link to="/iso-5878" class="btn btn-outline">ISO 5878</router-link>
-              <router-link to="/api" class="btn btn-outline">Library Docs</router-link>
+              <a href="/calculator" class="btn btn-primary">Open Calculator</a>
+              <a href="/iso-2533" class="btn btn-outline">ISO 2533</a>
+              <a href="/iso-5878" class="btn btn-outline">ISO 5878</a>
+              <a href="/api" class="btn btn-outline">Library Docs</a>
             </div>
           </div>
         </div>
       </div>
     </section>
   </div>
-</template>
+</BaseLayout>
 
-<style scoped>
+<style>
 /* ── Page Layout ── */
 .symbols-page {
   padding-top: calc(var(--header-height) + var(--spacing-2xl));

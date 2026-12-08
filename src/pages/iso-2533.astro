@@ -1,13 +1,7 @@
-<script setup>
-import { computed } from 'vue'
+---
+import { getEntry } from "astro:content"
+import BaseLayout from "@/layouts/BaseLayout.astro"
 import { CONSTANTS, DERIVED_CONSTANTS, TEMPERATURE_LAYERS } from 'atmospheris'
-import { useSeo } from '@/composables/useSeo'
-
-useSeo({
-  title: 'ISO 2533 Standard Atmosphere',
-  description: 'The ISO 2533 Standard Atmosphere model defines a reference vertical distribution of atmospheric properties. Key constants, temperature layers, and formulas.',
-  path: '/iso-2533'
-})
 
 // Temperature profile diagram helpers
 // Map: x = temperature (180–310K), y = altitude (-2–80km)
@@ -16,7 +10,7 @@ const tempX = (t) => 60 + (t - 180) / (310 - 180) * (500 - 60)
 const altY = (km) => 490 - (km + 2) / 82 * (490 - 20)
 
 // Build the polyline points from TEMPERATURE_LAYERS
-const tempProfilePointsArray = computed(() => {
+const tempProfilePointsArray = (() => {
   const layers = TEMPERATURE_LAYERS.map((l, i) => {
     const baseH = l.H / 1000 // km
     const baseT = l.T
@@ -29,11 +23,11 @@ const tempProfilePointsArray = computed(() => {
     ]
   })
   return layers.flat()
-})
+})()
 
-const tempProfilePoints = computed(() => {
-  return tempProfilePointsArray.value.map(p => `${p.x},${p.y}`).join(' ')
-})
+const tempProfilePoints = (() => {
+  return tempProfilePointsArray.map(p => `${p.x},${p.y}`).join(' ')
+})()
 
 // Atmospheric composition from ISO 2533:2026 Table 2
 const atmosphericComposition = [
@@ -62,10 +56,16 @@ const seaLevelCharacteristics = [
   { symbol: '<math><msub><mi>&mu;</mi><mi>n</mi></msub></math>', value: '17.894 &times; 10\u207B\u2076', unit: 'Pa\u00B7s', desc: 'Dynamic viscosity' },
   { symbol: '<math><msub><mi>&omega;</mi><mi>n</mi></msub></math>', value: '6.9193 &times; 10\u2079', unit: 's\u207B\u00B9', desc: 'Collision frequency' },
 ]
-</script>
 
-<template>
-  <div class="content-page">
+const entry = await getEntry("pages", "iso-2533")
+if (!entry) throw new Error("Missing content entry: iso-2533")
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  canonicalPath={entry.data.canonicalPath}
+>
+<div class="content-page">
     <h1>ISO 2533 Standard Atmosphere</h1>
     <p class="content-lead">
       The International Standard Atmosphere (ISA) is a reference model that defines the vertical
@@ -97,7 +97,7 @@ const seaLevelCharacteristics = [
         initial values of temperature, pressure, and density at mean sea level. These
         simplifications make the model reproducible but mean it does not represent any specific
         real-world condition &mdash; for observed conditions by latitude and season, see
-        <router-link to="/iso-5878">ISO 5878</router-link>.
+        <a href="/iso-5878">ISO 5878</a>.
       </p>
 
       <!-- Data Provenance -->
@@ -193,7 +193,7 @@ const seaLevelCharacteristics = [
       <h2 class="section-title">Key Constants</h2>
       <p>
         For the complete list of symbols, variables, and their definitions, see the
-        <router-link to="/symbols">Symbols &amp; Variables</router-link> reference page.
+        <a href="/symbols">Symbols &amp; Variables</a> reference page.
       </p>
       <p>
         The following fundamental constants define the Standard Atmosphere model. These are
@@ -208,7 +208,7 @@ const seaLevelCharacteristics = [
               <msub><mi>g</mi><mi>n</mi></msub>
             </math>
           </dt>
-          <dd>{{ CONSTANTS.g_n }} m/s&sup2;</dd>
+          <dd>{CONSTANTS.g_n} m/s&sup2;</dd>
           <dd class="constant-desc">Standard acceleration of free fall</dd>
         </div>
         <div class="constant-item">
@@ -217,7 +217,7 @@ const seaLevelCharacteristics = [
               <msub><mi>N</mi><mi>A</mi></msub>
             </math>
           </dt>
-          <dd>{{ CONSTANTS.N_A.toExponential() }} mol<sup>&minus;1</sup></dd>
+          <dd>{CONSTANTS.N_A.toExponential()} mol<sup>&minus;1</sup></dd>
           <dd class="constant-desc">Avogadro constant</dd>
         </div>
         <div class="constant-item">
@@ -226,7 +226,7 @@ const seaLevelCharacteristics = [
               <msub><mi>p</mi><mi>n</mi></msub>
             </math>
           </dt>
-          <dd>{{ CONSTANTS.p_n }} Pa</dd>
+          <dd>{CONSTANTS.p_n} Pa</dd>
           <dd class="constant-desc">Standard air pressure at sea level</dd>
         </div>
         <div class="constant-item">
@@ -235,7 +235,7 @@ const seaLevelCharacteristics = [
               <msub><mi>&rho;</mi><mi>n</mi></msub>
             </math>
           </dt>
-          <dd>{{ CONSTANTS.rho_n }} kg/m&sup3;</dd>
+          <dd>{CONSTANTS.rho_n} kg/m&sup3;</dd>
           <dd class="constant-desc">Standard air density</dd>
         </div>
         <div class="constant-item">
@@ -244,7 +244,7 @@ const seaLevelCharacteristics = [
               <msub><mi>T</mi><mi>n</mi></msub>
             </math>
           </dt>
-          <dd>{{ CONSTANTS.T_n }} K</dd>
+          <dd>{CONSTANTS.T_n} K</dd>
           <dd class="constant-desc">Standard thermodynamic air temperature at sea level (15 &deg;C)</dd>
         </div>
         <div class="constant-item">
@@ -253,7 +253,7 @@ const seaLevelCharacteristics = [
               <msup><mi>R</mi><mo>*</mo></msup>
             </math>
           </dt>
-          <dd>{{ CONSTANTS.R_star }} J/(mol&middot;K)</dd>
+          <dd>{CONSTANTS.R_star} J/(mol&middot;K)</dd>
           <dd class="constant-desc">Universal gas constant</dd>
         </div>
         <div class="constant-item">
@@ -262,14 +262,14 @@ const seaLevelCharacteristics = [
               <msub><mi>r</mi><mn>0</mn></msub>
             </math>
           </dt>
-          <dd>{{ CONSTANTS.radius }} m</dd>
+          <dd>{CONSTANTS.radius} m</dd>
           <dd class="constant-desc">Nominal Earth radius (at 45&deg;32'33" latitude)</dd>
         </div>
         <div class="constant-item">
           <dt>
             <math><mi>&kappa;</mi></math>
           </dt>
-          <dd>{{ CONSTANTS.kappa }}</dd>
+          <dd>{CONSTANTS.kappa}</dd>
           <dd class="constant-desc">Adiabatic index (ratio of specific heats)</dd>
         </div>
         <div class="constant-item">
@@ -301,14 +301,14 @@ const seaLevelCharacteristics = [
           <dt>
             <math><mi>M</mi></math>
           </dt>
-          <dd>{{ DERIVED_CONSTANTS.M.toFixed(6) }} kg/mol</dd>
+          <dd>{DERIVED_CONSTANTS.M.toFixed(6)} kg/mol</dd>
           <dd class="constant-desc">Molar mass of dry air (derived)</dd>
         </div>
         <div class="constant-item">
           <dt>
             <math><mi>R</mi></math>
           </dt>
-          <dd>{{ DERIVED_CONSTANTS.R.toFixed(5) }} J/(kg&middot;K)</dd>
+          <dd>{DERIVED_CONSTANTS.R.toFixed(5)} J/(kg&middot;K)</dd>
           <dd class="constant-desc">Specific gas constant for air (derived)</dd>
         </div>
       </dl>
@@ -435,16 +435,18 @@ const seaLevelCharacteristics = [
             </tr>
           </thead>
           <tbody>
-            <tr v-for="gas in atmosphericComposition" :key="gas.gas">
-              <td class="property-name"><strong>{{ gas.gas }}</strong></td>
-              <td>{{ gas.name }}</td>
-              <td class="property-value">{{ gas.volume }}</td>
-              <td class="property-value">{{ gas.molarMass }}</td>
+            {atmosphericComposition.map((gas) => (
+<tr>
+              <td class="property-name"><strong>{gas.gas}</strong></td>
+              <td>{gas.name}</td>
+              <td class="property-value">{gas.volume}</td>
+              <td class="property-value">{gas.molarMass}</td>
             </tr>
+))}
             <tr class="total-row">
               <td colspan="2"><strong>Total dry air</strong></td>
               <td class="property-value">100</td>
-              <td class="property-value">{{ DERIVED_CONSTANTS.M.toFixed(6) }}</td>
+              <td class="property-value">{DERIVED_CONSTANTS.M.toFixed(6)}</td>
             </tr>
           </tbody>
         </table>
@@ -471,12 +473,14 @@ const seaLevelCharacteristics = [
             </tr>
           </thead>
           <tbody>
-            <tr v-for="c in seaLevelCharacteristics" :key="c.desc">
-              <td>{{ c.desc }}</td>
-              <td class="property-name"><span v-html="c.symbol"></span></td>
-              <td class="property-value">{{ c.value }}</td>
-              <td><code>{{ c.unit }}</code></td>
+            {seaLevelCharacteristics.map((c) => (
+<tr>
+              <td>{c.desc}</td>
+              <td class="property-name"><span set:html={c.symbol} /></td>
+              <td class="property-value">{c.value}</td>
+              <td><code>{c.unit}</code></td>
             </tr>
+))}
           </tbody>
         </table>
       </div>
@@ -506,23 +510,17 @@ const seaLevelCharacteristics = [
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(layer, i) in TEMPERATURE_LAYERS" :key="i">
-              <td class="property-name">{{ i + 1 }}</td>
-              <td class="property-value">{{ layer.H }}</td>
-              <td class="property-value">{{ layer.T }}</td>
-              <td class="property-value">{{ layer.B !== undefined ? layer.B : '0' }}</td>
+            {TEMPERATURE_LAYERS.map((layer, i) => (
+<tr>
+              <td class="property-name">{i + 1}</td>
+              <td class="property-value">{layer.H}</td>
+              <td class="property-value">{layer.T}</td>
+              <td class="property-value">{layer.B !== undefined ? layer.B : '0'}</td>
               <td>
-                <span v-if="i === 0">Lower Troposphere</span>
-                <span v-else-if="i === 1">Tropopause</span>
-                <span v-else-if="i === 2">Lower Stratosphere</span>
-                <span v-else-if="i === 3">Stratosphere</span>
-                <span v-else-if="i === 4">Upper Stratosphere</span>
-                <span v-else-if="i === 5">Stratopause</span>
-                <span v-else-if="i === 6">Mesosphere</span>
-                <span v-else-if="i === 7">Upper Mesosphere</span>
-                <span v-else>Top</span>
+                {i === 0 ? "Lower Troposphere" : i === 1 ? "Tropopause" : i === 2 ? "Lower Stratosphere" : i === 3 ? "Stratosphere" : i === 4 ? "Upper Stratosphere" : i === 5 ? "Stratopause" : i === 6 ? "Mesosphere" : i === 7 ? "Upper Mesosphere" : "Top"}
               </td>
             </tr>
+))}
           </tbody>
         </table>
       </div>
@@ -546,24 +544,26 @@ const seaLevelCharacteristics = [
           </defs>
 
           <!-- Grid lines -->
-          <line v-for="t in [180, 200, 220, 240, 260, 280, 300]" :key="'g'+t"
-            :x1="tempX(t)" y1="20" :x2="tempX(t)" y2="490"
+          {[180, 200, 220, 240, 260, 280, 300].map((t) => (
+<line x1={tempX(t)} y1="20" x2={tempX(t)} y2="490"
             stroke="var(--color-border)" stroke-width="0.5" stroke-dasharray="2 4"
-          />
-          <line v-for="h in [-2, 0, 10, 20, 30, 40, 50, 60, 70, 80]" :key="'h'+h"
-            x1="60" :y1="altY(h)" x2="500" :y2="altY(h)"
+           />
+))}
+          {[-2, 0, 10, 20, 30, 40, 50, 60, 70, 80].map((h) => (
+<line x1="60" y1={altY(h)} x2="500" y2={altY(h)}
             stroke="var(--color-border)" stroke-width="0.5" stroke-dasharray="2 4"
-          />
+           />
+))}
 
           <!-- Layer background bands -->
-          <rect :x="tempX(180)" :y="altY(11)" :width="tempX(310)-tempX(180)" :height="altY(-2)-altY(11)" fill="url(#tp-tropo)" />
-          <rect :x="tempX(180)" :y="altY(20)" :width="tempX(310)-tempX(180)" :height="altY(11)-altY(20)" fill="url(#tp-tropo)" />
-          <rect :x="tempX(180)" :y="altY(47)" :width="tempX(310)-tempX(180)" :height="altY(20)-altY(47)" fill="url(#tp-strato)" />
-          <rect :x="tempX(180)" :y="altY(80)" :width="tempX(310)-tempX(180)" :height="altY(47)-altY(80)" fill="url(#tp-meso)" />
+          <rect x={tempX(180)} y={altY(11)} width={tempX(310)-tempX(180)} height={altY(-2)-altY(11)} fill="url(#tp-tropo)" />
+          <rect x={tempX(180)} y={altY(20)} width={tempX(310)-tempX(180)} height={altY(11)-altY(20)} fill="url(#tp-tropo)" />
+          <rect x={tempX(180)} y={altY(47)} width={tempX(310)-tempX(180)} height={altY(20)-altY(47)} fill="url(#tp-strato)" />
+          <rect x={tempX(180)} y={altY(80)} width={tempX(310)-tempX(180)} height={altY(47)-altY(80)} fill="url(#tp-meso)" />
 
           <!-- Temperature profile line -->
           <polyline
-            :points="tempProfilePoints"
+            points={tempProfilePoints}
             fill="none"
             stroke="var(--color-accent)"
             stroke-width="2.5"
@@ -572,40 +572,43 @@ const seaLevelCharacteristics = [
           />
 
           <!-- Layer boundary markers -->
-          <circle v-for="(pt, i) in tempProfilePointsArray" :key="'p'+i"
-            :cx="pt.x" :cy="pt.y" r="3.5"
-            :fill="i === 0 ? 'var(--color-accent-warm)' : 'var(--color-accent)'"
+          {tempProfilePointsArray.map((pt, i) => (
+<circle cx={pt.x} cy={pt.y} r="3.5"
+            fill={i === 0 ? 'var(--color-accent-warm)' : 'var(--color-accent)'}
             stroke="var(--color-surface)" stroke-width="1.5"
-          />
+           />
+))}
 
           <!-- Layer labels on right side -->
-          <text :x="tempX(300) + 8" :y="altY(4) + 3" class="tp-label" fill="var(--color-accent)">Troposphere</text>
-          <text :x="tempX(300) + 8" :y="altY(15) + 3" class="tp-label" fill="var(--color-accent-light)">Tropopause</text>
-          <text :x="tempX(300) + 8" :y="altY(35) + 3" class="tp-label" fill="#818cf8">Stratosphere</text>
-          <text :x="tempX(300) + 8" :y="altY(49) + 3" class="tp-label" fill="#a78bfa">Stratopause</text>
-          <text :x="tempX(300) + 8" :y="altY(65) + 3" class="tp-label" fill="#6366f1">Mesosphere</text>
+          <text x={tempX(300) + 8} y={altY(4) + 3} class="tp-label" fill="var(--color-accent)">Troposphere</text>
+          <text x={tempX(300) + 8} y={altY(15) + 3} class="tp-label" fill="var(--color-accent-light)">Tropopause</text>
+          <text x={tempX(300) + 8} y={altY(35) + 3} class="tp-label" fill="#818cf8">Stratosphere</text>
+          <text x={tempX(300) + 8} y={altY(49) + 3} class="tp-label" fill="#a78bfa">Stratopause</text>
+          <text x={tempX(300) + 8} y={altY(65) + 3} class="tp-label" fill="#6366f1">Mesosphere</text>
 
           <!-- Axes -->
           <line x1="60" y1="20" x2="60" y2="490" stroke="var(--color-text-light)" stroke-width="1"/>
           <line x1="60" y1="490" x2="500" y2="490" stroke="var(--color-text-light)" stroke-width="1"/>
 
           <!-- X-axis labels (Temperature) -->
-          <text v-for="t in [180, 200, 220, 240, 260, 280, 300]" :key="'tl'+t"
-            :x="tempX(t)" y="506" text-anchor="middle"
+          {[180, 200, 220, 240, 260, 280, 300].map((t) => (
+<text x={tempX(t)} y="506" text-anchor="middle"
             class="tp-axis-label" fill="var(--color-text-light)"
-          >{{ t }}</text>
-          <text :x="(tempX(180)+tempX(310))/2" y="520" text-anchor="middle" class="tp-axis-title" fill="var(--color-text-light)">Temperature (K)</text>
+          >{t}</text>
+))}
+          <text x={(tempX(180)+tempX(310))/2} y="520" text-anchor="middle" class="tp-axis-title" fill="var(--color-text-light)">Temperature (K)</text>
 
           <!-- Y-axis labels (Altitude) -->
-          <text v-for="h in [-2, 0, 10, 20, 30, 40, 50, 60, 70, 80]" :key="'hl'+h"
-            x="54" :y="altY(h) + 3.5" text-anchor="end"
+          {[-2, 0, 10, 20, 30, 40, 50, 60, 70, 80].map((h) => (
+<text x="54" y={altY(h) + 3.5} text-anchor="end"
             class="tp-axis-label" fill="var(--color-text-light)"
-          >{{ h }}</text>
-          <text x="14" :y="(altY(-2)+altY(80))/2" text-anchor="middle" class="tp-axis-title" fill="var(--color-text-light)"
+          >{h}</text>
+))}
+          <text x="14" y={(altY(-2)+altY(80))/2} text-anchor="middle" class="tp-axis-title" fill="var(--color-text-light)"
             transform="rotate(-90, 14, 255)">Altitude (km)</text>
 
           <!-- Sea level marker -->
-          <text :x="tempX(288.15)" :y="altY(0) + 16" text-anchor="middle" class="tp-hint" fill="var(--color-accent-warm)">288.15 K (15 °C)</text>
+          <text x={tempX(288.15)} y={altY(0) + 16} text-anchor="middle" class="tp-hint" fill="var(--color-accent-warm)">288.15 K (15 °C)</text>
         </svg>
       </div>
     </section>
@@ -895,7 +898,7 @@ const seaLevelCharacteristics = [
       <h2 class="section-title">Related Standards</h2>
       <p>
         The ISA model is related to several international standards. For the full bibliography
-        and detailed comparisons, see the <router-link to="/references">References</router-link> page.
+        and detailed comparisons, see the <a href="/references">References</a> page.
       </p>
       <div class="table-responsive">
         <table class="results-table layer-table">
@@ -933,7 +936,7 @@ const seaLevelCharacteristics = [
               <td>Modern revision</td>
             </tr>
             <tr>
-              <td class="property-name"><router-link to="/iso-5878">ISO 5878</router-link></td>
+              <td class="property-name"><a href="/iso-5878">ISO 5878</a></td>
               <td>Reference atmospheres for aerospace use</td>
               <td>Companion: observed conditions by latitude and season</td>
             </tr>
@@ -951,12 +954,12 @@ const seaLevelCharacteristics = [
           featuring 3D visualization, 2D charts, and table generation.
         </p>
         <div class="cta-links">
-          <router-link to="/calculator" class="btn btn-primary">
+          <a href="/calculator" class="btn btn-primary">
             Open Calculator
-          </router-link>
-          <router-link to="/symbols" class="btn btn-outline">
+          </a>
+          <a href="/symbols" class="btn btn-outline">
             Symbols &amp; Variables
-          </router-link>
+          </a>
         </div>
       </div>
     </section>
@@ -1031,9 +1034,9 @@ const seaLevelCharacteristics = [
       </div>
     </section>
   </div>
-</template>
+</BaseLayout>
 
-<style scoped>
+<style>
 .total-row td {
   background: var(--color-surface-elevated);
   font-weight: var(--font-weight-semibold);

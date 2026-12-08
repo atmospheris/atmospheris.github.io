@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import CalculatorApp from '@/components/calculator/CalculatorApp.vue'
+---
+<BaseLayout
+  title="Wind Distribution Calculator — ISO 5878"
+  description="Calculate scalar mean wind speed and percentile bounds from observed vector wind components using the Rice distribution per ISO 5878."
+  canonicalPath="/calculator/wind"
+  schemaType="WebApplication"
+>
+  <CalculatorApp client:visible initialTab="wind" />
+</BaseLayout>

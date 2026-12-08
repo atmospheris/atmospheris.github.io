@@ -1,11 +1,9 @@
-<script setup>
-import { useSeo } from '@/composables/useSeo'
+---
+import { getEntry } from 'astro:content'
+import BaseLayout from '@/layouts/BaseLayout.astro'
 
-useSeo({
-  title: 'References',
-  description: 'References and bibliography for the ISO 2533 Standard Atmosphere model and related standards.',
-  path: '/references'
-})
+const entry = await getEntry('pages', 'references')
+if (!entry) throw new Error('Missing content entry: references')
 
 const references = [
   {
@@ -130,16 +128,18 @@ const standardsComparison = [
   { standard: 'WMO', range: '-2 km to 32 km', relation: 'Identical to ISA', color: '#06b6d4' },
   { standard: 'ISO/DIS 5878', range: '0 to 25 km', relation: 'Companion: observed conditions by latitude', color: '#f59e0b' },
 ]
-</script>
-
-<template>
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  canonicalPath={entry.data.canonicalPath}
+>
   <div class="content-page">
     <h1>References</h1>
     <p class="content-lead">
       Bibliography and related standards for the ISO Standard Atmosphere models.
     </p>
 
-    <!-- What is the ISA? -->
     <section class="section">
       <h2 class="section-title">About the Standard Atmosphere</h2>
       <p>
@@ -163,60 +163,63 @@ const standardsComparison = [
         fixed atmospheric composition. These simplifications make the model deterministic and
         reproducible, but mean it does not represent any specific real-world location or weather
         condition. For observed conditions, see
-        <router-link to="/iso-5878">ISO 5878</router-link>.
+        <a href="/iso-5878">ISO 5878</a>.
       </p>
     </section>
 
-    <!-- Standards Family Comparison -->
     <section class="section">
       <h2 class="section-title">Standards Family</h2>
-        <p>Several international standards define atmosphere models that are related to or derived from the ISO Standard Atmosphere.</p>
-        <div class="table-responsive">
-          <table class="layer-table">
-            <thead>
+      <p>Several international standards define atmosphere models that are related to or derived from the ISO Standard Atmosphere.</p>
+      <div class="table-responsive">
+        <table class="layer-table">
+          <thead>
+            <tr>
+              <th>Standard</th>
+              <th>Altitude Range</th>
+              <th>Relationship to ISO 2533</th>
+            </tr>
+          </thead>
+          <tbody>
+            {standardsComparison.map((s) => (
               <tr>
-                <th>Standard</th>
-                <th>Altitude Range</th>
-                <th>Relationship to ISO 2533</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="s in standardsComparison" :key="s.standard">
                 <td>
-                  <span class="layer-dot" :style="{ background: s.color }"></span>
-                  {{ s.standard }}
+                  <span class="layer-dot" style={`background: ${s.color}`}></span>
+                  {s.standard}
                 </td>
-                <td><code>{{ s.range }}</code></td>
-                <td>{{ s.relation }}</td>
+                <td><code>{s.range}</code></td>
+                <td>{s.relation}</td>
               </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <!-- Bibliography -->
     <section class="section">
       <h2 class="section-title">Bibliography</h2>
-        <div class="references-grid">
-          <div v-for="ref in references" :key="ref.title" class="ref-card">
+      <div class="references-grid">
+        {references.map((ref) => (
+          <div class="ref-card">
             <div class="ref-header">
-              <h3>{{ ref.title }}</h3>
-              <span class="ref-year">{{ ref.year }}</span>
+              <h3>{ref.title}</h3>
+              <span class="ref-year">{ref.year}</span>
             </div>
-            <p class="ref-org">{{ ref.org }}</p>
-            <p class="ref-desc">{{ ref.description }}</p>
+            <p class="ref-org">{ref.org}</p>
+            <p class="ref-desc">{ref.description}</p>
             <div class="ref-relationship">
-              <strong>Relationship:</strong> {{ ref.relationship }}
+              <strong>Relationship:</strong> {ref.relationship}
             </div>
-            <a v-if="ref.link" :href="ref.link" target="_blank" rel="noopener" class="ref-link">
-              View source
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            </a>
+            {ref.link && (
+              <a href={ref.link} target="_blank" rel="noopener" class="ref-link">
+                View source
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            )}
           </div>
-        </div>
-      </section>
+        ))}
+      </div>
+    </section>
 
-    <!-- Next Steps -->
     <section class="section">
       <div class="cta-card">
         <h2>Explore the Standards</h2>
@@ -225,11 +228,11 @@ const standardsComparison = [
           for each standard.
         </p>
         <div class="cta-links">
-          <router-link to="/calculator" class="btn btn-primary">Open Calculator</router-link>
-          <router-link to="/iso-2533" class="btn btn-outline">ISO 2533</router-link>
-          <router-link to="/iso-5878" class="btn btn-outline">ISO 5878</router-link>
+          <a href="/calculator" class="btn btn-primary">Open Calculator</a>
+          <a href="/iso-2533" class="btn btn-outline">ISO 2533</a>
+          <a href="/iso-5878" class="btn btn-outline">ISO 5878</a>
         </div>
       </div>
     </section>
   </div>
-</template>
+</BaseLayout>
