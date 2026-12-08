@@ -1,11 +1,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
 import { PROPERTY_DEFS, getAllProperties, getAltitudeFromProperty } from 'atmospheris'
 
 const emit = defineEmits(['calculate'])
-
-const route = useRoute()
 
 const mode = ref('altitude')
 const altitudeValue = ref(0)
@@ -201,7 +198,8 @@ function formatRangeValue(val) {
 }
 
 onMounted(() => {
-  const q = route.query
+  const params = new URLSearchParams(window.location.search)
+  const q = Object.fromEntries(params.entries())
   if (q.prop) {
     mode.value = 'property'
     selectedProperty.value = q.prop
