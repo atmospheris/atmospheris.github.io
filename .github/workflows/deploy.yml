@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Build atmospheris-js
         run: |
@@ -46,7 +46,9 @@ jobs:
           npm ci
 
       - name: Build website
-        run: npm run build
+        run: |
+          npm run build
+          echo 'www.atmospheris.org' > dist/CNAME
         env:
           ATMOSPHERIS_PATH: ${{ github.workspace }}/vendor/atmospheris-js/dist/index.js
 
