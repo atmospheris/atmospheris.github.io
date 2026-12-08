@@ -15,7 +15,7 @@ npm run preview    # Preview production build locally
 npm run deploy     # Build + write CNAME for GitHub Pages
 ```
 
-No test suite exists in this repo. The core computation library lives in a separate repo (`atmospheris-js`).
+Acceptance tests live in `tests/acceptance/` (run `node tests/acceptance/run.mjs`; zero-dependency, runs `npm run build` first unless `SKIP_BUILD=1`). The core computation library lives in a separate repo (`atmospheris-js`).
 
 ## Architecture
 
