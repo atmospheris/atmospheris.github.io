@@ -9,8 +9,8 @@ Atmospheris is the website for [www.atmospheris.org](https://www.atmospheris.org
 ## Commands
 
 ```bash
-npm run dev        # Vite dev server
-npm run build      # SSG build (vite-ssg) + copies index.html → 404.html
+npm run dev        # Astro dev server (http://localhost:4321)
+npm run build      # Static Astro build to dist/ (includes 404.html + sitemap-index.xml)
 npm run preview    # Preview production build locally
 npm run deploy     # Build + write CNAME for GitHub Pages
 ```
@@ -19,26 +19,26 @@ No test suite exists in this repo. The core computation library lives in a separ
 
 ## Architecture
 
-**Stack:** Vue 3 (Composition API, `<script setup>`) + Vite + vite-ssg (Static Site Generation) + GitHub Pages
+**Stack:** Astro 7 (static output) + Vite 8 + Vue 3 islands (`@astrojs/vue`) + Tailwind CSS 4 (`@tailwindcss/vite`) + GitHub Pages
 
-**SSG:** The entire site is pre-rendered at build time via `vite-ssg`. Routes are enumerated in `vite.config.js` → `ssgOptions.includedRoutes`. Client-side hydration handles interactivity (Three.js scene, Chart.js, etc.).
+**SSG & Islands:** Static prose and reference pages are `.astro` templates backed by dated Markdown in `src/content/pages/` (configured in `src/content.config.ts`). Interactive UI components are Vue 3 islands hydrated with `client:load` (`TheHeader`) or `client:visible` (`QuickCalculator`, `CalculatorApp`, `Iso5878Content`).
 
-**Local library dependency:** The `atmospheris` package is a `file:` link to `../atmospheris-js` (the sibling repo). In CI, the deploy workflow checks out `atmospheris/atmospheris-js` into `vendor/`, builds it, and points `ATMOSPHERIS_PATH` env var at the dist. Locally you need the `atmospheris-js` repo cloned as a sibling directory with its dist built.
+**Local library dependency:** The `atmospheris` package is a `file:` link to `../atmospheris-js` (the sibling repo). In CI, the deploy workflow checks out `atmospheris/atmospheris-js` into `vendor/`, builds it, and passes `ATMOSPHERIS_PATH` env var to `astro.config.mjs`. Locally you need the `atmospheris-js` repo cloned as a sibling directory with its dist built.
 
 **Key directories:**
-- `src/views/` — Page-level components (one per route)
-- `src/components/calculator/` — Calculator sub-components: `CalculatorForm`, `CalculatorResults`, `AtmosphereExplorer` (Three.js 3D scene), `CalculatorTable`, `CalculatorCharts` (Chart.js)
-- `src/components/layout/` — `TheHeader`, `TheFooter`
-- `src/composables/` — Shared Vue composables (`useSeo`, `useTheme`, `useScrollAnimation`, `useReadingProgress`)
-- `src/utils/` — Helper functions (`seoHelpers` for structured data schemas)
-- `src/styles/` — `main.css` (design system tokens, light/dark themes) and `calculator.css`
+- `src/pages/` — Astro file-based routes (`/`, `/calculator/*`, `/api/*`, `/iso-2533`, `/iso-5878`, `/symbols`, `/references`, `/about`, `/library`, `404.astro`)
+- `src/content/pages/` — Dated Markdown content collection entries with typed Zod frontmatter (`title`, `description`, `date`, `canonicalPath`, `schemaType`)
+- `src/layouts/` — `BaseLayout.astro` (HTML shell, SEO meta tags, JSON-LD, zero-FOUC theme init, reading progress, scroll animations)
+- `src/components/calculator/` — Vue islands: `CalculatorApp`, `QuickCalculator`, `CalculatorForm`, `CalculatorResults`, `AtmosphereExplorer` (Three.js 3D scene), `CalculatorTable`, `CalculatorCharts` (Chart.js), `WindCalculator`, `Iso5878Content`
+- `src/components/layout/` — `TheHeader.vue` (Vue island) and `TheFooter.astro` (static Astro)
+- `src/composables/` — `useTheme.js` (theme state shared with Vue islands)
+- `src/utils/` — `seoHelpers.js` (JSON-LD structured data schemas)
+- `src/styles/` — `global.css` (Tailwind 4 `@import "tailwindcss"`, `@custom-variant dark`, `@theme`, and design system tokens) and `calculator.css`
 
-**Calculator architecture:** `CalculatorView.vue` is the main page with tab routing (`/calculator`, `/calculator/explorer`, `/calculator/table`, `/calculator/charts`). It holds the shared state (current altitude, calculation result, mode) and delegates to tab-specific components. The form emits a `calculate` event; the parent calls `atmospheris` library functions (`getAllProperties`, `getAltitudeFromPressure`, `getAltitudeFromProperty`) and passes results down.
+**Theming:** CSS custom properties in `src/styles/global.css` with `[data-theme="dark"]` override block and Tailwind `@custom-variant dark`. Dark/light theme is initialized inline in `BaseLayout.astro` before first paint via `localStorage` (`atmospheris-theme`) and `prefers-color-scheme`, and toggled via `useTheme.js` in `TheHeader.vue`.
 
-**Styling:** CSS custom properties design system defined in `main.css` with `[data-theme="dark"]` override block. Dark/light theme toggled via `localStorage` and `prefers-color-scheme` media query. No CSS framework.
-
-**SEO:** Each view calls `useSeo()` composable which uses `@unhead/vue` to set meta tags, canonical URLs, Open Graph, Twitter cards, and JSON-LD structured data.
+**SEO & Sitemap:** `BaseLayout.astro` sets title, description, canonical URL, Open Graph, Twitter cards, and JSON-LD schemas. `@astrojs/sitemap` generates `dist/sitemap-index.xml` and `dist/sitemap-0.xml` at build time.
 
 ## Deployment
 
-GitHub Actions workflow (`.github/workflows/deploy.yml`) builds both `atmospheris-js` and the site, then deploys to GitHub Pages. Pushes to `main` trigger automatic deployment. The site domain is `www.atmospheris.org` (CNAME file).
+GitHub Actions workflow (`.github/workflows/deploy.yml`) builds both `atmospheris-js` and the site, writes `dist/CNAME`, and deploys to GitHub Pages. Pushes to `main` trigger automatic deployment. The site domain is `www.atmospheris.org`.
