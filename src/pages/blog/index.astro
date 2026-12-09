@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+
+const modules = import.meta.glob<{ frontmatter: Record<string, any> }>('./*.md', {
+  eager: true,
+})
+
+const posts = Object.entries(modules)
+  .map(([path, mod]) => ({
+    url: `/blog/${path.replace(/^\.\//, '').replace(/\.md$/, '')}`,
+    frontmatter: mod.frontmatter,
+  }))
+  .filter((p) => p.frontmatter.title && p.frontmatter.date && !p.frontmatter.draft)
+  .sort(
+    (a, b) =>
+      new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime(),
+  )
+---
+<BaseLayout
+  title="Blog"
+  description="News and updates from Atmospheris."
+  canonicalPath="/blog"
+>
+  <div class="content-page">
+    <h1>Blog</h1>
+    <p class="content-lead">
+      News and updates from Atmospheris.
+    </p>
+
+    {
+      posts.length === 0 ? (
+        <p>No posts yet.</p>
+      ) : (
+        <div style="display: flex; flex-direction: column; gap: var(--spacing-lg);">
+          {posts.map((post) => (
+            <a
+              href={post.url}
+              class="ref-card"
+              style="display: block; text-decoration: none; color: inherit;"
+            >
+              <div class="ref-header">
+                <h3>{post.frontmatter.title}</h3>
+                <span class="ref-year">
+                  {new Date(post.frontmatter.date).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    timeZone: 'UTC',
+                  })}
+                </span>
+              </div>
+              {post.frontmatter.description && (
+                <p style="margin: var(--spacing-xs) 0 0; color: var(--color-text-light);">
+                  {post.frontmatter.description}
+                </p>
+              )}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
