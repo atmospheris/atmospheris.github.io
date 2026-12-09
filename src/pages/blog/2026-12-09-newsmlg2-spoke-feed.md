@@ -1,16 +1,15 @@
 ---
 layout: ../../layouts/BlogPostLayout.astro
-title: Atmospheris now publishes a NewsML-G2 news feed
 date: 2026-12-09
-description: This site now publishes dated news posts and emits a static NewsML-G2 feed at /news-data/newsml.xml for ingestion by the Ribose network hub.
 authors:
   - Atmospheris
+
+title: "Atmospheris: the standard atmosphere as code"
+description: "ISO 2533 and ICAO Doc 7488/3 as a Ruby reference implementation — generating the official series data tables."
 ---
 
-# Atmospheris now publishes a NewsML-G2 news feed
+The Standard Atmosphere is a table before it is a document. Atmospheris implements ISO 2533 and ICAO Doc 7488/3 as a Ruby reference implementation that generates the official ISO 2533 series data tables — so the numbers in the standard and the numbers in your code come from the same source.
 
-The Atmospheris website now publishes dated news posts alongside a static, machine-readable NewsML-G2 feed at `/news-data/newsml.xml`.
+A JavaScript implementation of the same semantics serves browser use, and both are validated against the published tables.
 
-Each dated post under `/blog/` generates a corresponding NewsML-G2 article package under `/news-data/articles/` with canonical links pointing back to its URL on `https://www.atmospheris.org/blog/`.
-
-The Ribose network hub ingests this feed at build time so updates published here can be syndicated across the network with attribution back to Atmospheris.
+Atmospheris is maintained under the [atmospheris organization](https://github.com/atmospheris); the generated tables and the implementation are on this site and in the repository.
