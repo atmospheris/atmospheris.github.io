@@ -1,0 +1,5 @@
+id: atmospheris
+name: Atmospheris
+base: https://www.atmospheris.org
+contentDir: src/pages/blog
+outDir: dist/news-data

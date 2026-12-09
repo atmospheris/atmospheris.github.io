@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/emit-newsml.mjs",
     "preview": "astro preview",
-    "deploy": "npm run build && echo 'www.atmospheris.org' > dist/CNAME"
+    "deploy": "npm run build && echo 'www.atmospheris.org' > dist/CNAME",
+    "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
@@ -19,5 +20,10 @@
     "tailwindcss": "^4.3.5",
     "three": "^0.184.0",
     "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "js-yaml": "^5.5.1",
+    "marked": "^18.4.1",
+    "newsmlg2": "^0.2.1"
   }
 }
