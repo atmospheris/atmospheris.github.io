@@ -60,6 +60,27 @@ describe("NewsML-G2 spoke emission", () => {
     const newsItems = feedXml.match(/<newsItem\b/g) ?? [];
     assert.strictEqual(newsItems.length, posts.length);
 
+    // 2a. Internal network-membership post is absent from source, built site, and feed
+    assert.ok(
+      !posts.some((p) => p.id.includes("newsmlg2-spoke-feed")),
+      "internal network-membership post must not exist in src/pages/blog",
+    );
+    assert.ok(
+      !existsSync(join("dist", "blog", "2026-12-09-newsmlg2-spoke-feed")),
+      "internal network-membership post must not exist in dist/blog",
+    );
+    assert.ok(
+      !feedXml.includes("newsmlg2-spoke-feed"),
+      "internal network-membership post must not appear in newsml.xml",
+    );
+
+    // 2b. Feed headline item is the product launch post
+    const firstHeadline = feedXml.match(/<headline>([^<]+)<\/headline>/)?.[1];
+    assert.strictEqual(
+      firstHeadline,
+      "Atmospheris: the ISO standard atmosphere as code",
+    );
+
     // 3. Every canonical equals https://www.atmospheris.org/blog/<date>-<slug>
     //    and matching built page dist/blog/<date>-<slug>/index.html exists
     const canonicals = [...feedXml.matchAll(/<link\s+rel="irel:canonical"\s+href="([^"]+)"/g)].map(

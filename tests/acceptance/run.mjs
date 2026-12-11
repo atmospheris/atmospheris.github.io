@@ -89,6 +89,10 @@ const ROUTES = [
     path: '/about',
     markers: ['Our Mission', 'What We Build'],
   },
+  {
+    path: '/blog',
+    markers: ['Blog', 'Atmospheris: the ISO standard atmosphere as code'],
+  },
 ]
 
 let passed = 0
