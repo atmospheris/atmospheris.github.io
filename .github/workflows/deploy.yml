@@ -48,6 +48,7 @@ jobs:
       - name: Build website
         run: |
           npm run build
+          npm run check:conformance
           test -f dist/news-data/newsml.xml
           echo 'www.atmospheris.org' > dist/CNAME
         env:

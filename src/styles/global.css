@@ -677,6 +677,18 @@
 .footer-bottom-right {
   display: flex;
   align-items: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.footer-attribution a {
+  color: rgba(248, 250, 252, 0.9);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-attribution a:hover {
+  color: var(--color-accent-light);
 }
 
 .footer-license-link {
