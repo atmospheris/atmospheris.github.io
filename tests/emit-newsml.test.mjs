@@ -81,12 +81,13 @@ describe("NewsML-G2 spoke emission", () => {
       "Atmospheris: the ISO standard atmosphere as code",
     );
 
-    // 3. Every canonical equals https://www.atmospheris.org/blog/<date>-<slug>
-    //    and matching built page dist/blog/<date>-<slug>/index.html exists
+    // 3. Every canonical equals https://www.atmospheris.org/blog/<date>-<slug>/
+    //    (the page's final URL, trailing slash included) and the matching
+    //    built page dist/blog/<date>-<slug>/index.html exists
     const canonicals = [...feedXml.matchAll(/<link\s+rel="irel:canonical"\s+href="([^"]+)"/g)].map(
       (m) => m[1],
     );
-    const expectedCanonicals = posts.map((p) => `${BASE_URL}/blog/${p.id}`);
+    const expectedCanonicals = posts.map((p) => `${BASE_URL}/blog/${p.id}/`);
     assert.deepStrictEqual(canonicals.slice().sort(), expectedCanonicals.slice().sort());
 
     for (const post of posts) {
